@@ -193,9 +193,6 @@ print(age)         // 30
   ([`../expressions/path-and-access.md`](../expressions/path-and-access.md));
   lists and enums come apart with `match`, whose patterns are specified in
   [`../expressions/control-flow.md`](../expressions/control-flow.md).
-- Component state declarations use the same struct form with an `@` prefix —
-  `@Store let { user, theme } = use_app_store()` — and add the component rules
-  of [`../components/state.md`](../components/state.md).
 
 ### Tuple destructuring
 
@@ -287,14 +284,11 @@ is issued at the declaration and never rejects a program
 ([`../type-system/errors.md`](../type-system/errors.md)).
 
 - The rule covers every binding introduced by `let` or `let mut`, wherever it
-  is declared: a block, a function body, file scope, or a component body
-  (`@State`, `@Store`).
+  is declared: a block, a function body, or file scope.
 - The binding is **read** when its name is evaluated — as an operand, a
   callee, a condition, a member or index base, an argument, an initializer, a
   `for` source, an interpolation, a `move` or `copy` operand, or a capture
-  closed over by a function expression. A `$name` argument in a component
-  block reads the binding of the same name
-  ([`../components/binding.md`](../components/binding.md)).
+  closed over by a function expression.
 - **Writing is not reading**: assigning to a `let mut`, re-declaring a name in
   an inner block, or appearing only in the initializer of another binding that
   itself is never read does not count.
@@ -313,26 +307,3 @@ fn demo(): int {
   total
 }
 ```
-
-## Component bindings
-
-`@State`, `@Store`, and `@Environment` are binding declarations that carry
-extra rules:
-
-```xulo
-fn Counter(): View {
-  @State let count: int = 0
-  @Store let { user, theme } = use_app_store()
-  @Environment let router: Router
-}
-```
-
-- Each declaration introduces a binding, and each is valid only at the top
-  level of a component body — a function whose declared return type is
-  `View`. Writing any of them in an ordinary function, in an `async`
-  function, or inside a nested block is a compile-time error (`E0701`).
-- `@State` bindings are implicitly mutable: assignment is allowed without
-  `mut`, and each assignment schedules a re-render. `@Store` destructures
-  values from a shared store; `@Environment` injects a value supplied by the
-  runtime. The declaration forms, mutability, and identity across renders
-  are specified in [`../components/state.md`](../components/state.md).

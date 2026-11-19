@@ -88,7 +88,7 @@ have — `unknown` alone is rejected rather than rendered (above):
 | `Set<T>` | as a list, in an unspecified order |
 | `Array<T, N>` | `[`, then the renderings of the elements in index order separated by `, `, then `]` — `[1, 2]` |
 | an `enum` value | `Enum::Variant`, or `Enum::Variant(p, …)` when the variant has payloads, each payload rendered by this table |
-| a function, a `Task`, a `View` | `<function>`, `<task>`, `<view>` |
+| a function, a `Task` | `<function>`, `<task>` |
 | `number` | as its runtime member — the `int` row or the `float` row |
 | `i8` … `i64`, `u8` … `u64`, `usize`, `isize` | the decimal numeral of the value — exactly the `int` row's spelling |
 | `f32`, `f64` | `f64` as the `float` row; `f32` as the shortest positional decimal numeral that reads back as the same `f32`, the special values rendering as `NaN`, `Infinity`, and `-Infinity` |

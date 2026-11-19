@@ -129,18 +129,8 @@ used as one.
 side-effect form gone, no import mechanism remains to spell. Neither is
 reserved — both are ordinary identifiers.
 
-## Contextual Keywords
-
-Four words are meaningful only directly after `@`, where they form the state
-declarations of a component: `State`, `Store`, `Effect`, `Environment`, written
-`@State`, `@Store`, `@Effect`, `@Environment` and valid only at the top level
-of a component body (see the [components chapter](components/README.md)).
-Everywhere else they are ordinary identifiers: in `let Store = 1` the `Store`
-is a name, not a keyword.
-
-`print` and `println` are intrinsics, not keywords, and concrete UI components
-such as `Text`, `Button`, and `VStack` are neither keywords nor reserved: they
-are ordinary names a program imports.
+`print` and `println` are intrinsics, not keywords: they are ordinary names in
+the prelude and may be shadowed like any other prelude name.
 
 ## Reserved Words
 
@@ -187,7 +177,7 @@ identifiers, and precedence is defined in
 | Bitwise and shift | `&` `\|` `^` `~` `<<` `>>` | And, or, xor, complement, shifts |
 | Logical and conditional | `!` `?` `??` `and` `or` | Negation, ternary `? :` and postfix propagation, nullish coalescing, connectives |
 | Arrow | `=>` | Match arm body; closure body |
-| UI and state | `@` `$` | State declarations; two-way binding prefix |
+| Interpolation | `$` | Begins `${…}` in a template literal or an `ast::quote!` hole |
 | Attributes | `#` | Declaration attribute opener; used only in `#[…]` |
 
 `#` is still one token, but it is an attribute opener only as part of
@@ -204,7 +194,7 @@ reserved words; they are accepted only in the attribute-name position and
 are not identifiers there. `test` is an ordinary identifier, so nothing
 special is needed for `#[test]`.
 
-`::` names every qualified name — a path (`ui::hstack::HStack`), a variant
+`::` names every qualified name — a path (`net::http::Client`), a variant
 (`Theme::Dark`), an associated or namespace name (`Math::PI`) — and nothing
 else. `.` reaches into a value: fields, methods, map member entries, tuple
 positions (`user.name`, `r.area()`, `p.0`); it never names a namespace or a

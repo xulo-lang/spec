@@ -44,7 +44,6 @@ which declarations are checked does not change the result.
 | Statements | Bindings initialize, assignments target mutable places, control transfers are in scope |
 | Patterns | Each pattern fits its scrutinee, `match` is exhaustive, no arm is unreachable |
 | Visibility | Only `pub` names cross module boundaries, and no public signature exposes a private type |
-| Component declarations | `@State`, `@Store`, `@Effect`, and `@Environment` appear only at the top level of a component body, and children have an admissible type |
 | Generic bounds | Every type argument — inferred at a call or written in a type application — satisfies its parameter's bounds; a const argument has no bound |
 | Generic arguments | Every call or type application supplies exactly the declared number of generic arguments, type and const combined; a generic name is never bare, a type or const parameter is never applied, and a const argument is always written |
 | `impl` completeness | Every trait method is implemented exactly once, with a matching signature |

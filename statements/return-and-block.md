@@ -222,7 +222,6 @@ A block is accepted wherever the corresponding construct accepts a body:
 | `for` / `while` | `{ … }` | loop body; the loop itself has type `unit` |
 | Function body | `{ … }` | final expression is the return value |
 | Closure body | `{ … }` or a bare expression | specified in [`../expressions/closures.md`](../expressions/closures.md) |
-| Component children | `{ … }` | trailing block of a component invocation ([`../components/view-syntax.md`](../components/view-syntax.md)) |
 
 ## Evaluation of statements
 

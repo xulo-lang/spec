@@ -31,8 +31,8 @@ The following forms, and only these, MAY appear at file scope:
 |------|---------|-------|
 | Module declaration | `mod form;`, `mod tests { … }` | Claims a file, or nests a module in this one; `pub mod` exports the namespace |
 | Use | `use form::validate;` | Binds names of a path in this file's scope |
-| Re-export | `pub use ui::HStack;` | Binds a path and adds it to the module's interface |
-| Function | `fn f(x: int): int` | A function whose return type is `View` is a component |
+| Re-export | `pub use net::Client;` | Binds a path and adds it to the module's interface |
+| Function | `fn f(x: int): int` | Declares a function or a method |
 | Struct | `struct User { … }` | Introduces a nominal type |
 | Enum | `enum Theme { … }` | Introduces a nominal type and its variants |
 | Trait | `trait Area { … }` | Signature-only capability declaration |
@@ -51,8 +51,8 @@ Order rules:
    One rule then covers every file: dependencies and structure are readable
    at its head ([import-export.md](import-export.md)).
 2. **Header forms appear only in a header.** They MUST NOT appear inside a
-   function body, a plain block, or a component body; the header of an
-   inline `mod` block is that module's, not the enclosing function's.
+   function body or a plain block; the header of an inline `mod` block is
+   that module's, not the enclosing function's.
 3. Every other form MAY appear in any order, subject only to the
    forward-reference rules below.
 
@@ -61,9 +61,9 @@ mod form;
 mod internal;
 
 use lsp-server::router::Router;
-use ui::{HStack, Button};
-use type ui::User;
-pub use ui::hstack::HStack;
+use net::{Client, Request};
+use type net::User;
+pub use net::http::Client;
 
 pub struct Account { owner: User, balance: int }
 
@@ -119,25 +119,24 @@ Allowed signatures:
 
 ```xulo
 fn main() { … }            // ordinary program: returns unit
-fn main(): View { … }       // renderable program: returns View
+fn main(): unit { … }      // the same, with the return type written out
 async fn main() { … }       // asynchronous program: returns Task<unit>
 ```
 
 - `main` MUST take no parameters and MUST be declared at the root module's
   file scope.
 - Its declared return type MUST be omitted (which means `unit`) or MUST be
-  `View`; the two signatures are the headless and the renderable program of
-  [`../components/view-syntax.md`](../components/view-syntax.md).
+  `unit`.
 - `main` MAY be declared `async`, in which case its declared return type
-  denotes `Task<unit>` or `Task<View>` as usual
+  denotes `Task<unit>` as usual
   ([`../expressions/async-expressions.md`](../expressions/async-expressions.md)).
 - `main` MAY be marked `pub`.
 - A program that terminates normally exits with status 0, and one that ends
   in a runtime failure exits with a nonzero status; the rule is specified
   in [`../memory-and-runtime.md`](../memory-and-runtime.md).
 - A program whose root module declares no `main` is `E0608`, and a `main`
-  with parameters or with any return type other than the two above is
-  `E0609`; both are modules-family diagnostics
+  with parameters or with any return type other than `unit` is `E0609`;
+  both are modules-family diagnostics
   ([`../type-system/errors.md`](../type-system/errors.md)).
 
 ## File scope vs block scope
@@ -172,10 +171,6 @@ of the module's interface — a nested function MUST NOT be marked `pub`.
 declarations: they introduce the module's types, implementations, and
 submodules and are never local to a block.
 
-A component body is an ordinary block with one extra placement rule: `@State`,
-`@Store`, `@Effect`, and `@Environment` are valid only at the top level of a
-component body (a `fn` whose declared return type is `View`). See
-[`../components/README.md`](../components/README.md).
 ## Comments
 
 Comments are specified in [`../lexical-structure.md`](../lexical-structure.md):

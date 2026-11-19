@@ -224,10 +224,7 @@ resource — is done with `spawn`, which is specified in
 `await` requires an `async` context. It is a compile-time error (`E0501`)
 ([`errors.md`](../type-system/errors.md)) to write `await`:
 
-- in the body of a function or closure that is not declared `async`, including
-  a component body — a component is a function whose declared return type is
-  `View`, not an `async` function;
-- in an `@Effect` body, which is not declared `async`;
+- in the body of a function or closure that is not declared `async`;
 - in a `#[test]` function that is not marked `async`;
 - at the top level of a module: module-level code is not an `async` context;
 - outside any function or closure body;

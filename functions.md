@@ -41,11 +41,11 @@ fn add(a: int, b: int): int { a + b }
 
 ```xulo
 fn greet(name: string = "stranger"): string { "Hello, " + name }
-fn render(text: string, size: int, bold: bool): View { Text(text) }
+fn format_label(text: string, size: int, bold: bool): string { text }
 
-render("Hi", bold: true, size: 14)   // OK: positional, then named
-render(text: "Hi", 14, bold: true)   // error: positional after named
-render("Hi")                          // error: required parameters missing
+format_label("Hi", bold: true, size: 14)   // OK: positional, then named
+format_label(text: "Hi", 14, bold: true)   // error: positional after named
+format_label("Hi")                          // error: required parameters missing
 ```
 
 - Parameters are **required** unless they declare a default value or have an

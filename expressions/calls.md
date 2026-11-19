@@ -1,6 +1,6 @@
 # Calls
 
-A call applies a function, method, closure, or component to arguments. The
+A call applies a function, method, or closure to arguments. The
 call syntax is uniform — `callee(arguments)` — and the rules below define how
 arguments are matched to parameters, in what order they are evaluated, and
 what is an error.
@@ -19,9 +19,7 @@ math::max(a, b,)
 ```text
 Call         = Callee '(' [ ArgumentList ] ')' ;
 ArgumentList = Argument ( ',' Argument )* ','? ;
-Argument     = Identifier ':' ( "$" Identifier | Expression ) (* named *)
-             | "$" Identifier                              (* bound state *)
-             | Expression                                  (* positional *) ;
+Argument     = [ Identifier ':' ] Expression ;
 ```
 
 For a declared `fn`, the number of arguments supplied MUST match the declared
@@ -47,7 +45,7 @@ A named argument writes the parameter's name followed by `:` and an
 expression.
 
 ```xulo
-Button(variant: "outline", label: "Submit")
+create_user(name: "Ada", role: "admin")
 ```
 
 Named arguments MAY be reordered relative to the parameter list. Each named
@@ -57,28 +55,13 @@ argument appears, every following argument MUST be named as well. Mixing is
 therefore one-directional:
 
 ```xulo
-fn render(text: string, size: int, bold: bool): View {
-  Text(text)
+fn format_label(text: string, size: int, bold: bool): string {
+  if bold { `*${text}*` } else { text }
 }
 
-render("Hi", bold: true, size: 14)   // OK: positional, then named
-render(text: "Hi", 14, bold: true)   // error: positional after named
+format_label("Hi", bold: true, size: 14)   // OK: positional, then named
+format_label(text: "Hi", 14, bold: true)   // error: positional after named
 ```
-
-## Binding arguments
-
-In a component invocation an argument MAY be the binding form `$name`, labeled
-(`value: $name`) or bare:
-
-```xulo
-Input(value: $name)
-```
-
-`$name` is not an expression: it passes a binding — the state cell of the
-named variable — rather than a value, it is legal only in an argument position
-of a component invocation, and the name MUST be declared by `@State` or
-`@Store` in the enclosing component body. The mechanism and its errors are
-specified in [`../components/binding.md`](../components/binding.md).
 
 ## Default parameters
 
@@ -214,26 +197,6 @@ only, and the count MUST match exactly — named arguments are not available
 through function values, only through declared functions and methods. See
 [`closures.md`](closures.md).
 
-## Component calls
-
-A component call looks like a function call whose declared return type is
-`View`, and may be followed by a trailing block of children.
-
-```xulo
-Text("Hi")
-Button("Go", variant: "primary") {
-  Text("Confirm")
-}
-```
-
-The first positional argument is conventionally the component's content or
-label, named arguments are attributes, and a trailing block becomes the
-component's children rather than an argument. Component calls follow the same
-argument rules as function calls; the component layer — attributes, blocks,
-and `$` binding (above) — is specified in
-[`../components/view-syntax.md`](../components/view-syntax.md) and
-[`../components/binding.md`](../components/binding.md).
-
 ## Macro calls
 
 A function macro is invoked as a path followed by `!` and a parenthesized
@@ -255,9 +218,8 @@ A macro call is not a function call:
 - The path names a macro in the macro namespace, not a value or a function.
   A missing macro is `E1005`; a macro of another kind is `E1006`
   ([type-system/checking-rules.md](../type-system/checking-rules.md)).
-- There are no named arguments, no `$` binding arguments, and no explicit
-  type-argument list: the macro receives its input record, not a parameter
-  list.
+- There are no named arguments and no explicit type-argument list: the macro
+  receives its input record, not a parameter list.
 - The arguments are not evaluated. A literal argument becomes an
   `ast::Value` (a string, `int`, `float`, or `bool`); every other expression
   becomes an `ast::AstNode`. The macro decides what to do with the node.

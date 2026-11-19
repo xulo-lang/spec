@@ -14,7 +14,6 @@ The kinds of type in Xulo form a closed set; a program cannot introduce a new ki
 | unit | `unit` | [`primitive-types.md`](primitive-types.md) |
 | Top | `unknown` | [`primitive-types.md`](primitive-types.md) |
 | Range | `Range<T>` | [`primitive-types.md`](primitive-types.md) |
-| View | `View` | [`primitive-types.md`](primitive-types.md) |
 | Collection | `List<T>`, `Array<T, N>`, `Map<K, V>`, `Set<T>` | [`composite-types.md`](composite-types.md) |
 | Builder | `StringBuilder` | [`composite-types.md`](composite-types.md) |
 | Tuple (positional) | `(int, string)`, `p.0` | [`composite-types.md`](composite-types.md) |
@@ -78,7 +77,7 @@ TypeList        = Type { "," Type } ;
 
 ## How to Read This Chapter
 
-- [`primitive-types.md`](primitive-types.md) — `bool`, `string`, the two-layer numeric system, `null`, `unit`, `unknown`, `View`, and `Range<T>`.
+- [`primitive-types.md`](primitive-types.md) — `bool`, `string`, the two-layer numeric system, `null`, `unit`, `unknown`, and `Range<T>`.
 - [`composite-types.md`](composite-types.md) — `List`, `Array`, `Map`, `Set`,
   `StringBuilder`, positional tuples, nominal `struct` records,
   optional/union/intersection types, and type aliases.

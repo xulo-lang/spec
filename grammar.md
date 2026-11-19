@@ -85,8 +85,7 @@ ReservedWord = ? one of the spellings in the reserved list of
 A `ReservedWord` is a word whose spelling appears in the reserved list of
 [lexical-structure.md](lexical-structure.md); it is neither a keyword nor an
 identifier, and using one as a name is ill-formed. The reserved list excludes
-every keyword above. `State`, `Store`, `Effect`, and `Environment` are
-contextual: they are meaningful only directly after `@`.
+every keyword above.
 
 ### Literals
 
@@ -136,7 +135,7 @@ WordOperator = "and" | "or" | "is" | "not" ;
 SymbolOperator =
       "." | "?" | "!" | "=" | "==" | "!=" | "<" | ">" | "<=" | ">="
     | "+" | "-" | "*" | "/" | "%" | "**" | "<<" | ">>" | "&" | "|" | "^" | "~"
-    | "=>" | "..<" | "..=" | "..." | "?." | "??" | "@" | "$" | "::" | ":=" | "#" ;
+    | "=>" | "..<" | "..=" | "..." | "?." | "??" | "$" | "::" | ":=" | "#" ;
 Delimiter = "(" | ")" | "{" | "}" | "[" | "]" | "," | ":" | ";" ;
 ```
 
@@ -191,7 +190,7 @@ header and the header rule does not change with depth.
 
 `Entry` is the entry point of an executable program — a module-level `main`
 with the signature [source-files.md](modules/source-files.md) allows (`fn
-main()`, `fn main(): View`, or `async fn main()`, no parameters), declared in
+main()`, `fn main(): unit`, or `async fn main()`, no parameters), declared in
 the package's root module. Since `FnDecl` derives `main` too, the grammar
 constrains neither its form nor its position; `Entry` names it in the
 top-level shape of `Program`.
@@ -218,9 +217,7 @@ without surrounding whitespace and followed by `::` — the rule of
 Every alternative of `Declaration` MAY carry `pub`, except `impl` and
 `TestDecl`: `impl` introduces no name and is never part of an interface, and
 a `#[test]` declaration is never part of an interface either
-([visibility.md](modules/visibility.md)); the four component declarations
-carry no visibility marker either
-([state.md](components/state.md)). An `ExternFnDecl` is the exception in the
+([visibility.md](modules/visibility.md)). An `ExternFnDecl` is the exception in the
 other direction: it MUST carry `pub`, since linkage with no export is not
 expressible, and an `ExternBlock`'s `pub` exports every item of the block.
 `async` follows `pub` and precedes `fn`; neither extern form carries it, and
@@ -390,37 +387,14 @@ rules of [traits.md](types/traits.md) give the message for the `E0110` case
 
 Written on a `struct`, `enum`, `trait`, or `impl`, `#[test]` is `E0109`.
 
-### Component declarations
-
-The four component declarations are valid only at the top level of a component
-body — the body of a function whose declared return type is `View` — and their
-forms are fixed by [state.md](components/state.md),
-[effect.md](components/effect.md), and
-[environment.md](components/environment.md).
-
-```text
-ComponentDecl   = StateDecl | StoreDecl | EffectDecl | EnvironmentDecl ;
-StateDecl       = "@" "State" "let" Identifier [ ":" Type ] "=" Expression ;
-StoreDecl       = "@" "Store" "let" "{" IdentifierList "}" "=" Expression ;
-EffectDecl      = "@" "Effect" Expression [ "," Expression ] ;
-EnvironmentDecl = "@" "Environment" "let" Identifier ":" Type ;
-```
-
-`@State` and `@Store` take an initializer; `@Environment` takes a REQUIRED
-type annotation and none; `@Effect` takes a value plus an optional dependency
-list after a `,`. The two `@Effect` operands are written as plain expressions
-so that a wrong shape — `@Effect fn(): int { … }`, `@Effect fn() { … }, count`
-— parses and is rejected by the checker (`E0709`, `E0708`) rather than
-failing the parse. None of the four accepts `mut`, `pub`, or `:=`.
-
 ## Types
 
 `?` binds tighter than `&`, which binds tighter than `|`, and parentheses group
 ([types/README.md](types/README.md)). The primitive value types — `bool`,
 `string`, `number`, `int`, `float`, the fixed-bit numerics, `null`, `unit`,
 `unknown` — are keywords written through `PrimitiveType`; every other type
-name — `View`, the built-in composites, and every user-declared name — is an
-ordinary identifier written through `NamedType`. The primitives are listed in
+name — the built-in composites and every user-declared name — is an ordinary
+identifier written through `NamedType`. The primitives are listed in
 [primitive-types.md](types/primitive-types.md).
 
 ```text
@@ -578,7 +552,7 @@ PrimaryExpression = Literal | TemplateLiteral | Identifier
                   | "(" Expression ")" | TupleLiteral
                   | ListLiteral | MapLiteral
                   | IfExpression | MatchExpression | PanicExpression
-                  | ClosureExpression | ComponentCall
+                  | ClosureExpression
                   | SpawnExpression | LockExpression ;
 
 MacroCall         = Path "!" "(" [ MacroArgumentList ] ")" ;
@@ -597,7 +571,7 @@ Place             = Identifier | Place "." Identifier | Place "." IntegerLiteral
                   | Place "[" Expression "]" | "(" Place ")" ;
 
 ArgumentList = Argument { "," Argument } [ "," ] ;
-Argument     = [ Identifier ":" ] ( "$" Place | Expression ) ;
+Argument     = [ Identifier ":" ] Expression ;
 
 ListLiteral   = "[" [ ListElement { "," ListElement } [ "," ] ] "]" ;
 ListElement   = Spread | Expression ;
@@ -619,8 +593,8 @@ ClosureParamList   = ClosureParam { "," ClosureParam } [ "," ] ;
 ClosureParam       = Identifier [ ":" Type ] ;
 ```
 
-`MacroCall` takes expressions only: no labels, no `$` bindings, and no
-trailing-argument rules beyond the comma list. A function macro receives each
+`MacroCall` takes expressions only: no labels and no trailing-argument rules
+beyond the comma list. A function macro receives each
 argument as an `ast::Value`: a literal becomes a scalar value and every other
 expression becomes an `ast::AstNode`.
 
@@ -651,13 +625,8 @@ does not change the choice; `a !(b)` is a `MacroCall` exactly as `a!(b)` is.
 Because `!=` is one token, `a != b` never begins a macro form. The prefix
 `!x` is likewise unaffected, since it has no `Path` before the `!`.
 
-`$` prefixes a place in an argument position and binds a state variable of the
-enclosing component; it is an argument form and nothing else. The place is
-written as a `Place` so that a dotted name — `$user.name` — parses and is
-rejected by the checker rather than failing the parse, since only a single
-state cell may be bound
-([binding.md](components/binding.md)). Brace-map keys are identifiers only;
-a map keyed by other expressions uses the typed form `Map<K, V>{ … }`.
+Brace-map keys are identifiers only; a map keyed by other expressions uses the
+typed form `Map<K, V>{ … }`.
 
 The closed range and the spread use distinct tokens: `..=` is the infix
 closed-range operator, while `...` is a prefix that an element of a list
@@ -719,7 +688,7 @@ newline-insensitive, so `;` is an optional terminator: a statement ends when
 the next token cannot continue it.
 
 ```text
-Statement = ( FnDecl | LetDecl | ConstDecl | ComponentDecl
+Statement = ( FnDecl | LetDecl | ConstDecl
             | ReturnStmt | BreakStmt | ContinueStmt | DeferStmt
             | Assignment | ExpressionStatement
             | ForStmt | WhileStmt ) StatementEnd ;
@@ -777,41 +746,6 @@ because its own `=>` and braces are nested. Failure propagation with `?` and
 the stopping `panic` expression are specified in
 [error-handling.md](error-handling.md).
 
-## Components and UI
-
-A component invocation is an identifier followed by an argument list, a block
-of children, or both; at least one of the two MUST be present. The children
-block holds child items, which are not statements
-([view-syntax.md](components/view-syntax.md)). `ComponentCall` recognizes the
-forms that carry a block, since a trailing block attaches to the invocation and
-cannot be written any other way; an invocation written with an argument list
-and no block — `Text("Hi")`, `first<int>([1, 2, 3])` — is parsed as an
-ordinary call through `PostfixOperand`, and the two read the same.
-
-```text
-ComponentCall  = Identifier [ CallTypeArgs ] "(" [ ArgumentList ] ")" ComponentBlock
-               | Identifier ComponentBlock ;
-ComponentBlock = "{" { ChildItem } "}" ;
-ChildItem      = Expression | ForStmt ;
-```
-
-A component invocation, an `if`, and a string, `View`, or `List<View>`
-expression reach `ChildItem` through `Expression`; `for` is written through
-`ForStmt` because a loop is a statement. Anything else in a block — a binding,
-an assignment, a `return`, an expression of another type — is a compile-time
-error, and those restrictions are typing rules stated in
-[view-syntax.md](components/view-syntax.md).
-
-```xulo
-fn Counter(): View {
-  @State let count: int = 0
-  VStack(spacing: 8) {
-    Text(str(count))
-    Button("Inc", onClick: fn() { count = count + 1 })
-  }
-}
-```
-
 ## Concurrency
 
 `spawn` has five forms: four run a block on a chosen dispatch mode, the fifth
@@ -851,14 +785,12 @@ production itself appears exactly once, in its own section.
 | `DQuote`, `SQuote`, `Backslash`, `Backtick`, `Operator`, `WordOperator`, `SymbolOperator`, `Delimiter` | [Lexical structure](#lexical-structure) |
 | `Program`, `HeaderItem`, `Declaration`, `Entry`, `EntryPoint`, `ModDecl`, `ModuleBody`, `UseDecl`, `PubUse`, `UseTarget`, `UsePath`, `UseGroup`, `UseGlob`, `UseEntry`, `PubUseLocal`, `PathHead`, `Path`, `PackageName` | [Program and modules](#program-and-modules) |
 | `AttributeName`, `Attribute`, `AttributeArgs`, `AttributeArg`, `AttributeValue`, `AttributeList`, `FnDecl`, `AbiTag`, `ExternBlock`, `ExternItem`, `ExternParamList`, `ExternParam`, `ExternFnDecl`, `ParameterList`, `Parameter`, `Receiver`, `StructDecl`, `FieldList`, `Field`, `EnumDecl`, `VariantList`, `Variant`, `VariantPayload`, `NameTypeList`, `NamedPayload`, `TraitDecl`, `TraitMethods`, `TraitMethod`, `ImplDecl`, `TypeAlias`, `LetDecl`, `MutableBinding`, `SimpleBinding`, `DestructuringBinding`, `IdentifierList`, `ConstDecl`, `TestDecl`, `TestOptions`, `TestOption`, `TestExpectation` | [Declarations](#declarations) |
-| `ComponentDecl`, `StateDecl`, `StoreDecl`, `EffectDecl`, `EnvironmentDecl` | [Declarations](#declarations) |
 | `Type`, `UnionType`, `IntersectionType`, `PostfixType`, `PrimaryType`, `NamedType`, `PrimitiveType`, `LiteralType`, `TypeArgs`, `TypeList`, `TupleType`, `FunctionType`, `FnTypeParams`, `FnTypeParam`, `GenericParams`, `GenericParam`, `TraitBound`, `WhereClause`, `WhereItem` | [Types](#types) |
 | `Expression`, `AssignmentExpression`, `TernaryExpression`, `LogicalOrExpression`, `LogicalAndExpression`, `NullishExpression`, `EqualityExpression`, `IsExpression`, `RelationalExpression`, `RangeExpression`, `BitOrExpression`, `BitXorExpression`, `BitAndExpression`, `ShiftExpression`, `AdditiveExpression`, `MultiplicativeExpression`, `PowerExpression`, `UnaryExpression`, `PostfixExpression`, `PostfixOperand`, `CallTypeArgs` | [Expressions](#expressions) |
 | `PrimaryExpression`, `MacroCall`, `MacroArgumentList`, `QuoteCall`, `QuotePiece`, `QuoteHole`, `PathExpr`, `PanicExpression`, `Place`, `ArgumentList`, `Argument`, `ListLiteral`, `ListElement`, `Spread`, `MapLiteral`, `TypedMap`, `BraceMap`, `MapEntry`, `MapField`, `TupleLiteral`, `ClosureExpression`, `FunctionExpression`, `ArrowClosure`, `ArrowParams`, `ClosureParamList`, `ClosureParam` | [Expressions](#expressions) |
 | `Pattern`, `PatternAlt`, `LiteralPattern`, `RangePattern`, `VariantPattern`, `StructPattern`, `TypePattern`, `PatternType`, `PatternDesignator`, `PatternList` | [Patterns](#patterns) |
 | `Statement`, `StatementEnd`, `ReturnStmt`, `BreakStmt`, `ContinueStmt`, `DeferStmt`, `Assignment`, `ExpressionStatement`, `Block` | [Statements](#statements) |
 | `IfExpression`, `MatchExpression`, `MatchArmList`, `MatchArm`, `Guard`, `ForStmt`, `WhileStmt` | [Control flow](#control-flow) |
-| `ComponentCall`, `ComponentBlock`, `ChildItem` | [Components and UI](#components-and-ui) |
 | `SpawnExpression`, `SpawnTarget`, `LockExpression`, `FieldInitList`, `FieldInit` | [Concurrency](#concurrency) |
 
 ## Consistency rules
@@ -869,8 +801,8 @@ production itself appears exactly once, in its own section.
   `( T )` and `( e )` only group, `f( a, b )` passes two arguments, and `()`
   does not parse — and there is no `export` keyword: module-level and member
   visibility are both written with `pub`, the default being private.
-- `{` begins a block, a brace map, or a component's children block, told
-  apart by their contents, and an expression statement MUST NOT begin with `{`
+- `{` begins a block or a brace map, told apart by their contents, and an
+  expression statement MUST NOT begin with `{`
   ([statements/README.md](statements/README.md)).
 - When `?` follows an expression it is the ternary operator if
   `Expression ":"` follows it, and the postfix propagation operator otherwise:

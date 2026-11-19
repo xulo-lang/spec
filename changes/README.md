@@ -108,6 +108,7 @@ with their final status.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/remove-component-layer/](archive/remove-component-layer/proposal.md) | accepted | Delete the UI/component layer: `components/`, `View`, `@State`/`@Store`/`@Effect`/`@Environment`, component blocks and `$` binding arguments; `main` returns `unit` only; retire `E0701`–`E0799`; release `View` and `@`; reframe the specification as a systems language with UI left to `std/ui`; version `0.2.0`. |
 | [archive/change-snake-case-naming/](archive/change-snake-case-naming/proposal.md) | accepted | Functions, methods, variables, parameters, and fields use snake_case; official built-in names follow; types, variants, and constants keep their present casing, while parameters declared as component attributes keep lowerCamelCase; no new diagnostic. |
 | [archive/change-tostring-to-display/](archive/change-tostring-to-display/proposal.md) | accepted | `Display`/`Debug`/`Format` — the string-form hook becomes `Display`, which carries `Format`; `toString` is the derived action; `#Derive` re-targets to `Debug`; `print` consults `Display` then `Debug`; `E0106` reserves `Format`/`Display`/`Debug`; no new codes, no grammar delta. |
 | [archive/add-declaration-attributes/](archive/add-declaration-attributes/proposal.md) | accepted | `#Derive(ToString)` — declarations MAY carry `#Name` attributes from a closed, checker-interpreted registry; `E0108`–`E0112` registered. |

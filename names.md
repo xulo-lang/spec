@@ -21,7 +21,6 @@ The following entities are named, each by an identifier:
 | Parameters | A `fn` or closure parameter list | Including parameters with default values |
 | Functions | `fn` at module level or inside a body | Closures (`fn() { ... }`, `=>`) are anonymous |
 | Types | `struct`, `enum`, `trait`, `type` | Including type aliases of any shape |
-| Components | A `fn` whose declared return type is `View` | Named exactly like any other function |
 | Struct fields | A field declaration inside `struct` | Accessed with `.` |
 | Enum variants | A constructor inside `enum` | Named `Enum::Variant`, never `Enum.Variant` |
 | Type parameters | `<T>` in a generic parameter list or a `where` clause | Visible in the signature and the body |
@@ -29,7 +28,7 @@ The following entities are named, each by an identifier:
 | Pattern bindings | A `match` arm pattern | Scoped to that arm's guard and body only |
 | Macros | `#[macro]`, `#[macro_attr]`, or `#[macro_derive(Target)]` on a module-level `fn`; `use` bindings | The macro name is the function identifier for `#[macro]`/`#[macro_attr]`, and `Target` for `#[macro_derive]`; macro names form their own namespace |
 | Namespaces | `mod` declarations, `use … as` aliases; built-ins `Math`, `Time`, `Task`, `ast` | Members are selected with `::` |
-| Argument labels | A named parameter or a component attribute | The label before `:` is the parameter's own name (`step_size`), or a component attribute declared by the component's contract (`onClick`); it is part of a signature, not a separate binding |
+| Argument labels | A named parameter | The label before `:` is the parameter's own name (`step_size`); it is part of a signature, not a separate binding |
 
 A module's name is the identifier of the `mod` declaration that claims it —
 its identity in paths, while its file decides which module it *is*. Both
@@ -61,49 +60,33 @@ specification ([`README.md`](README.md), § 1.1).
 
 | Kind | Convention | Examples |
 |------|------------|----------|
-| Structs, enums, traits, type aliases, components | UpperCamelCase | `User`, `Theme`, `Area`, `VStack` |
+| Structs, enums, traits, type aliases | UpperCamelCase | `User`, `Theme`, `Area`, `Client` |
 | Enum variants | UpperCamelCase | `Theme::Dark`, `Level::High` |
 | Functions, variables, parameters, fields, methods | snake_case | `sum_to`, `count`, `area`, `label` |
 | Macro names | Derive targets UpperCamelCase; attribute and function macros snake_case | `Serialize`, `route`, `sql` |
 | Constants | UPPER_SNAKE_CASE | `PI`, `APP_NAME` |
 | Type parameters | A single letter, never a descriptive word | `T`, `U`, `E`, `K`, `V` (a lowercase `t` or `e` is also a single letter) |
 | Const parameters | A single uppercase letter, never a descriptive word | `N`, `M` |
-| Parameters declared as component attributes | lowerCamelCase | `spacing`, `variant`, `onClick` |
 
-A parameter declared as a **component attribute** keeps lowerCamelCase: it
-is a parameter of a component's API (`onClick`, `bgImage`, `spacing`), and
-the component's contract, not the language, decides that it is an attribute.
-It is still written and matched as an ordinary named argument; only its
-spelling follows the component-attribute row. Every other named parameter
-follows the function, variable, and parameter row: a named argument writes
-the parameter's own name, so `splice`'s `delete_count` parameter is passed as
-`delete_count: 2`.
+A named parameter follows the function, variable, and parameter row: a named
+argument writes the parameter's own name, so `splice`'s `delete_count`
+parameter is passed as `delete_count: 2`.
 
 Traits are named for the capability they describe, without an `I` prefix:
-`Area`, not `IArea`; `Clone`, not `IClone`. Component names follow
-UpperCamelCase, which is how a reader recognizes a component at a use site;
-concrete component names such as `Text` and `Button` are ordinary imported
-names, not reserved words. Names SHOULD be descriptive rather than abbreviated,
-and SHOULD NOT repeat their kind in the name (`user_names` for a list of names,
-not `user_names_list`).
+`Area`, not `IArea`; `Clone`, not `IClone`. Names SHOULD be descriptive rather
+than abbreviated, and SHOULD NOT repeat their kind in the name (`user_names`
+for a list of names, not `user_names_list`).
 
-A parameter declared as a component attribute keeps its lowerCamelCase
-spelling even beside a snake_case function or field: its name is the
-call-site vocabulary of the component API (`onClick`), and the component's
-contract declares it as an attribute. Every other named parameter's label is
-its parameter name and therefore follows the parameter rule. Types keep
-UpperCamelCase so that an identifier beginning with a capital letter denotes
-a type and an identifier beginning with a lowercase letter denotes a value or
-a function.
+Types keep UpperCamelCase so that an identifier beginning with a capital
+letter denotes a type and an identifier beginning with a lowercase letter
+denotes a value or a function.
 
-## Reserved and Contextual Names
+## Reserved Names
 
-The keyword, reserved-word, and contextual-keyword sets are defined in
+The keyword and reserved-word sets are defined in
 [lexical-structure.md](lexical-structure.md). None of them may be declared,
 so none of them can be shadowed: `let match = 1` and `let class = 1` are
-errors. `State`, `Store`, `Effect`, and `Environment` are contextual only
-directly after `@`; used anywhere else they are ordinary identifiers and
-follow every rule on this page.
+errors.
 
 Two groups of names are built in rather than declared:
 
@@ -112,7 +95,7 @@ Two groups of names are built in rather than declared:
   keywords: no declaration MAY bear their spelling, and there is nothing to
   shadow.
 - **Built-in (non-primitive) type names** — `List`, `Array`, `Map`, `Set`,
-  `StringBuilder`, `Task`, `Range`, `View`, `Result`, `Error` — and
+  `StringBuilder`, `Task`, `Range`, `Result`, `Error` — and
   **intrinsic and namespace names** — `print`, `println`, `str`, `Math`,
   `Time`, `Task` (the namespace), and `ast` — SHOULD NOT be shadowed; this is
   a recommendation, not a restriction, and an inner binding may still shadow
@@ -207,15 +190,6 @@ fn demo(): int {
 Inside a closure body, an ordinary inner declaration MAY shadow a captured
 name for the rest of that body; this is the same rule as any other nested
 scope.
-
-Component state declarations follow the same rules with one extra
-restriction: two state declarations with the same name in one component body
-are an error (`E0103`). `@State`, `@Store`, and `@Environment` each bind a name and all
-three draw from one pool per component, so a body that binds `count` with
-`@State` and binds `count` again with `@Environment` MUST be rejected. A state
-declaration MAY shadow a module-level name or a parameter — that is ordinary
-shadowing — but it SHOULD NOT, because the outer name becomes unreachable in
-that component.
 
 ## Underscore and Discards
 

@@ -117,7 +117,7 @@ type or as the return type. The list is closed.
 | `Ptr?` | parameter, return | a nullable pointer slot |
 
 - A type not in the table — including `string`, `StringBuilder`,
-  `List`/`Map`/`Set`, `struct`, `enum`, tuples, `View`, `Task`, `Result`,
+  `List`/`Map`/`Set`, `struct`, `enum`, tuples, `Task`, `Result`,
   `unknown`, `number`, `int`, `float`, `null`, a union, an intersection, a
   function type, or a type parameter — in an extern signature is a compile-time
   error (`E0901`).

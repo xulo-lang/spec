@@ -35,7 +35,6 @@ written; `null` additionally has a literal form usable in expression position.
 | `Task<T>` | the value an `async` call produces; unwrapped by `await` | [`../types/function-types.md`](../types/function-types.md) |
 | `Range<T>` | the value produced by `..<` and `..=`; iterable by `for` | [`../types/primitive-types.md`](../types/primitive-types.md) |
 | `Result<T, E>` | the built-in result of a fallible operation: `Ok(T)` or `Err(E)` | [`../error-handling.md`](../error-handling.md) |
-| `View` | the marker type a component returns | [`../types/primitive-types.md`](../types/primitive-types.md) |
 | `Error` | the conventional error payload of `Result<T, Error>` | [`../error-handling.md`](../error-handling.md) |
 | `Format` | the formatting context a `display` receives | [`../types/traits.md`](../types/traits.md) |
 
@@ -99,7 +98,7 @@ in [`../type-system/errors.md`](../type-system/errors.md).
 
 | Category | Names |
 |----------|-------|
-| Value and marker types | `List`, `Array`, `Map`, `Set`, `StringBuilder`, `Task`, `Range`, `Result`, `View`, `Error`, `Format` |
+| Value types | `List`, `Array`, `Map`, `Set`, `StringBuilder`, `Task`, `Range`, `Result`, `Error`, `Format` |
 | Protocols | `Display`, `Debug`, `ToString` |
 | Namespaces | `Math`, `Time`, `Task`, `ast` |
 | Intrinsic functions | `print`, `println`, `str`, `assert` |

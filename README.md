@@ -1,13 +1,13 @@
 # Xulo Language Specification
 
 **Status:** Draft
-**Version:** 0.1.0
-**Date:** 2026-10-06
+**Version:** 0.2.0
+**Date:** 2026-11-19
 **Language:** English
 
 This repository contains the normative specification of the Xulo programming
-language: a UI-first language in which `.xulo` source files describe both
-program logic and the rendered interface.
+language: a statically typed systems language in which `.xulo` source files
+describe program logic, data, and the boundaries between them.
 
 ## 1. Purpose and Scope
 
@@ -15,7 +15,7 @@ This specification defines the *design* of the Xulo language:
 
 - the lexical structure of source files,
 - the name, type, expression, and statement layers,
-- the function, component, and module layers,
+- the function and module layers,
 - the type-checking rules and diagnostics,
 - the built-in intrinsics provided by the compiler,
 - the memory, concurrency, error-handling, and foreign-boundary models,
@@ -23,9 +23,8 @@ This specification defines the *design* of the Xulo language:
 
 The design rests on one claim: *structural* trust in a program does not
 require reading the code. Types, mutability defaults, and exhaustive matches
-are enforced by the language; interfaces are written to be read without
-their bodies; and a component's source is the interface it renders. The
-layered goals that make this possible are stated in
+are enforced by the language, and interfaces are written to be read without
+their bodies. The layered goals that make this possible are stated in
 [`introduction.md`](introduction.md).
 
 It is written for language implementers, tool authors (compilers, linters,
@@ -39,8 +38,9 @@ The following are deliberately **not** specified here:
 | Excluded | Where it is documented |
 |----------|------------------------|
 | The standard library (`std/*`) and library-level APIs (JSON, regular expressions, I/O) | [xulo-website reference](https://xulo.org) |
+| User-interface construction, view trees, and presentation targets — the language itself defines no UI layer; a future standard-library `std/ui` module is the home for them | [xulo-website reference](https://xulo.org), documented with the standard library |
 | Tutorials, guides, and getting-started material | [xulo-website](https://xulo.org), `learn/book` in the implementation repository |
-| The compiler/interpreter implementation, CLI, LSP, and rendering back ends | implementation repository (`xulo`) |
+| The compiler/interpreter implementation, CLI, and LSP | implementation repository (`xulo`) |
 | Package registry protocol and tooling | xulo-website ecosystem documentation |
 | Projects, workspaces, and the manifest file format itself — the language specifies packages and modules; how a project or workspace composes them, and the TOML file a manifest is, belong to tooling. The compiler consumes only the manifest's name mapping (dependency path name → module path), whose shape is specified in [`modules/import-export.md`](modules/import-export.md) | implementation repository (`xulo`), xulo-website ecosystem documentation |
 | The machine-readable grammar files themselves (`xulo.ebnf`, `xulo.pest`, the tree-sitter grammar) — [`machine-readable.md`](machine-readable.md) links to them and is informative | implementation repository (`xulo`), xulo.org |
@@ -71,9 +71,11 @@ document map below; a chapter that exists is intended to be complete and
 internally consistent, but the specification as a whole has not yet been
 frozen.
 
-- **Minor version** increments add or clarify content without removing
-  features.
-- **Major version** increments may remove or rework constructs.
+- Before version 1.0 the specification is not frozen, so a **minor version**
+  increment MAY remove or rework constructs as well as add or clarify them.
+- From version 1.0 onward, **minor version** increments add or clarify content
+  without removing features, and **major version** increments may remove or
+  rework constructs.
 - Proposed changes are tracked under [`changes/`](changes/README.md) using the
   OpenSpec-style workflow described there; accepted changes are folded into the
   main chapters and archived.
@@ -145,7 +147,6 @@ and the xulo-website documents named in § 6.
 | [`expressions/`](expressions/README.md) | Expression layer: literals, operators, access, calls, control flow, closures, async |
 | [`statements/`](statements/README.md) | Bindings, assignment, blocks, returns, defers, expression statements |
 | [`functions.md`](functions.md) | Function definitions, parameter modes, recursion, methods |
-| [`components/`](components/README.md) | Components: `View`, state, effects, environment, binding, layout |
 | [`modules/`](modules/README.md) | Source files, import/export, visibility |
 | [`type-system/`](type-system/README.md) | Checking rules, coercions, compile-time diagnostics (`E`/`W` codes) |
 | [`builtins/`](builtins/README.md) | Prelude, compiler intrinsics, and compile-time macros |
@@ -174,7 +175,6 @@ normative for the whole specification.
 | **bound** | A constraint on a type parameter, written inline `<T: Area>` or in a `where` clause; a type argument MUST satisfy every bound of its parameter. See [`types/generics.md`](types/generics.md). |
 | **closure** | A function value written in expression position — `fn(…) { … }` or `params => …` — which captures the bindings of the scope in which it was written. See [`expressions/closures.md`](expressions/closures.md). |
 | **coercion** | An implicit conversion from the closed list of [`type-system/coercion.md`](type-system/coercion.md), written `A ⇝ B`; nothing outside that list converts implicitly, and no coercion discards information. |
-| **component** | A function whose declared return type is `View`; constructs a fragment of the UI tree. See [`components/`](components/README.md). |
 | **const argument** | A compile-time `int` value written in a generic argument list for a const parameter: an integer literal, a `const` binding (module-level or block-level), or a const parameter name. Negative values are written through a `const` binding. See [`types/generics.md`](types/generics.md). |
 | **const parameter** | `const N: int` in a generic parameter list; a compile-time `int` value substituted at each instantiation. It is never a type and carries no runtime argument. See [`types/generics.md`](types/generics.md). |
 | **copy** | `copy e`: an explicit deep copy of `e`'s value, leaving the original binding untouched; accepted only in a `let` initializer, a call argument, or a `return` operand. See [`memory-and-runtime.md`](memory-and-runtime.md). |
@@ -207,8 +207,6 @@ normative for the whole specification.
 | **tuple** | An ordered, fixed-length sequence of at least two values with one type per position; written `(T, U)`, read with `p.0`, deconstructed with `let (a, b) = e`. See [`types/composite-types.md`](types/composite-types.md). |
 | **type pattern** | A `match` pattern of the form `Type binder` that tests a value's type and binds it; `match`'s type test, the other form being the **is** operator. See [`expressions/control-flow.md`](expressions/control-flow.md). |
 | **unit** | The type of expressions that produce no meaningful value; written `unit`. |
-| **View** | The type produced by a component; a value of the render tree. |
-| **view function** | Synonym for *component*. |
 
 ## 6. Relationship to Other Documents
 

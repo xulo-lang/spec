@@ -171,7 +171,6 @@ chapter, the conversion does not exist:
 | `Map<K, V>` | `List<V>` | `E0201` | iterate and collect |
 | `StringBuilder` | `string` | `E0201` | `sb.build()` |
 | `string` | `StringBuilder` | `E0201` | `StringBuilder::new()`, then `append` |
-| `View?` | `View` | `E0201`; `E0702` in a component block | narrow first: `v ?? fallback` |
 
 ```xulo
 let s: string = n        // error[E0201]: `int` is not assignable to `string`

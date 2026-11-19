@@ -24,7 +24,7 @@ diagnostic named at that rule. `⊢` never appears in source code.
 
 - **Value bindings** — name to type and mutability: `let`/`let mut` bindings,
   `const`s, generic const parameters, parameters, loop variables, pattern
-  bindings, component state declarations, and `self`.
+  bindings, and `self`.
 - **Type bindings** — `struct`, `enum`, and `trait` declarations, type aliases,
   and type parameters with their bounds (`<T: Area>` or a `where` clause).
 - **Declarations** — the signatures of every module-level `fn` and every method
@@ -32,9 +32,9 @@ diagnostic named at that rule. `⊢` never appears in source code.
   ([`../modules/source-files.md`](../modules/source-files.md)), plus this
   file's `pub` names, import bindings, and namespace bindings with the
   visibility decided at resolution.
-- **Context flags** — whether the body is `async` or a component body, the
-  enclosing function's declared return type (`return`), and whether the body is
-  inside a loop (`break`). An expected type is not part of `Γ`: the
+- **Context flags** — whether the body is `async`, the enclosing function's
+  declared return type (`return`), and whether the body is inside a loop
+  (`break`). An expected type is not part of `Γ`: the
   bidirectional rules push and pop it.
 
 ## Literal typing
@@ -124,7 +124,7 @@ assignable to the element type.
 
 ### Calls
 
-- The callee must have a function or component type; anything else is `E0204`.
+- The callee must have a function type; anything else is `E0204`.
   Positional arguments come first; once a named argument appears all following
   arguments MUST be named and named arguments MAY be reordered.
   An unknown or duplicate label, or a positional argument after a named one, is
@@ -248,18 +248,6 @@ literal ([`../types/composite-types.md`](../types/composite-types.md)).
   a map-literal entry (`e` a `Map`); a wrong operand type is `E0201`, and
   elsewhere `...` is not part of the expression grammar.
 
-### Component invocation and children
-
-A component call is a call to a function whose declared return type is `View`;
-its arguments follow the call rules above, and a trailing block contributes
-children instead of arguments. Each child item must be a component invocation,
-control flow, a string, or an expression of type `View` or `List<View>`
-(`E0702` otherwise, `View?` narrowed first). `@State`, `@Store`, `@Effect`, and
-`@Environment` are legal only at the top level of a component body (`E0701`),
-`$` only in a component-invocation argument on a bindable state place of the
-enclosing body (`E0703`), and a trailing block on a function not declaring
-`View` is `E0705` ([`../components/view-syntax.md`](../components/view-syntax.md)).
-
 ## Pattern typing
 
 A pattern is always checked against a known scrutinee type: `Γ ⊢ p ⇐ T ok`
@@ -382,9 +370,8 @@ that disagree on what they bind are `E0304`.
   that declares no generic parameters is `E0807`, including a value of
   function type (`f<int>(…)` where `f: fn(int): int`) and a `struct` or `enum`
   constructor. The rule applies wherever the callee ends in an identifier — a
-  method (`r.first<int>(xs)`), a trait static (`Trait.method<int>(x)`), a
-  namespace member (`Task.all<int>(…)`), or a component
-  (`Counter<int>() { … }`).
+  method (`r.first<int>(xs)`), a trait static (`Trait.method<int>(x)`), or a
+  namespace member (`Task.all<int>(…)`).
 - **Type applications.** Every type application MUST be well-formed: the
   argument count equals the declaration's generic-parameter count, type and
   const combined; a generic name never appears without its arguments; and a
@@ -596,8 +583,8 @@ After the expansion pass, the checking rules of this chapter apply to the
 expanded AST without special cases:
 
 - Global name resolution sees every generated declaration.
-- Type checking, borrow checking, mutability, exhaustiveness, and component
-  rules apply to generated nodes.
+- Type checking, borrow checking, mutability, and exhaustiveness rules apply
+  to generated nodes.
 - Every generated node carries the span of the macro invocation that produced
   it, unless a hole supplied a node with its own span. A diagnostic on
   generated code therefore points at the invocation and carries the macro

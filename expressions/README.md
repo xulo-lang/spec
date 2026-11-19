@@ -108,7 +108,7 @@ Assigning to an identifier that is not backed by `mut` is a compile-time error (
 - [`literals.md`](literals.md) — Integer, float, string, template, boolean, null, list, map, and tuple literals.
 - [`operators.md`](operators.md) — Precedence, associativity, and the rules of every operator.
 - [`path-and-access.md`](path-and-access.md) — Identifiers, member access, positional tuple access, `::` variant paths, subscripts, optional chaining.
-- [`calls.md`](calls.md) — Call syntax, argument matching, method and generic calls, components.
+- [`calls.md`](calls.md) — Call syntax, argument matching, method and generic calls.
 - [`control-flow.md`](control-flow.md) — `if` and `match` as expressions, patterns, guards, and exhaustiveness, loops and `break`/`continue` as statements.
 - [`closures.md`](closures.md) — Anonymous functions, capture, and function types.
 - [`async-expressions.md`](async-expressions.md) — `async` bodies, `await`, and `Task<T>`.

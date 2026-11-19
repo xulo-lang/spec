@@ -243,9 +243,9 @@ pub fn load(): Cache { Cache(entries: 0) } // error[E0604]: `Cache` is not publi
 
 ```xulo
 // façade.xulo
-use ui::Widget;
-pub fn render(w: Widget) { … }             // error[E0604]: `Widget` is not exported here
-pub use ui::Widget;                        // the repair: put it in the interface
+use net::Client;
+pub fn send(c: Client) { … }               // error[E0604]: `Client` is not exported here
+pub use net::Client;                       // the repair: put it in the interface
 ```
 
 The second case is the façade leak: a signature that mentions a type the

@@ -1,16 +1,14 @@
 # Primitive Types
 
-Primitive types are the built-in, non-composite types of Xulo. Two classes
-spell differently. The **primitive value types** — the base types `bool`
-and `string`, the numeric family `number`, `int`, `float`, and the
-fixed-bit types `i8`…`u64`, `f32`, `f64`, and the singletons `null`,
-`unit`, `unknown` — are reserved keywords: a program may use them in type
-position and nowhere else, and no declaration may bear their spelling
-([`../lexical-structure.md`](../lexical-structure.md)). The **marker and
-generic primitives** — `View` and `Range<T>` — keep UpperCamelCase: `View`
-is the return type of every component, `Range<T>` is generic, and both are
-names a reader meets beside user types. No program can declare a new
-primitive type of either class.
+Primitive types are the built-in, non-composite types of Xulo. The
+**primitive value types** — the base types `bool` and `string`, the numeric
+family `number`, `int`, `float`, and the fixed-bit types `i8`…`u64`, `f32`,
+`f64`, and the singletons `null`, `unit`, `unknown` — are reserved keywords:
+a program may use them in type position and nowhere else, and no declaration
+may bear their spelling ([`../lexical-structure.md`](../lexical-structure.md)).
+The one **generic primitive**, `Range<T>`, keeps UpperCamelCase because it is
+generic and is a name a reader meets beside user types. No program can declare
+a new primitive type.
 
 ## bool
 
@@ -229,18 +227,6 @@ heterogeneous slot is written — `List<unknown>` holds values of any type, and
   branches of an `if` (`data is string`)
   ([`../expressions/control-flow.md`](../expressions/control-flow.md)).
 
-## View
-
-`View` is the built-in marker type produced by components: a component is a function whose declared return type is `View` (see [`../components/README.md`](../components/README.md)).
-
-```xulo
-fn Greeting(name: string): View {
-  Text(`Hello, ${name}`)
-}
-```
-
-Values of type `View` are opaque to the core type system beyond being renderable: apart from appearing as a component's result, as an element of a rendered `List<View>`, and as a child of another component, the language defines no field access, method call, indexing, or conversion on `View`. The concrete component vocabulary is provided by the UI library, not by this specification.
-
 ## Range<T>
 
 `Range<T>` is the built-in generic type produced by the range operators `..<`
@@ -263,6 +249,6 @@ for i in a {
 The names of the built-in composite types are reserved for the language. A module-scope `struct`, `enum`, `trait`, or `type` declaration MUST NOT use any of the following names:
 
 `List`, `Array`, `Map`, `Set`, `StringBuilder`, `Task`, `Range`, `Result`,
-`View`, `Error`, `Ptr`
+`Error`, `Ptr`
 
-Declaring a type with one of these names at module scope is a compile-time error (`E0106`). The primitive value types need no entry in this list: their spellings are keywords, stopped at the lexical layer before a declaration is ever checked. `List`, `Array`, `Map`, `Set`, and `StringBuilder` are specified in [`composite-types.md`](composite-types.md), `Task<T>` in [`function-types.md`](function-types.md), `Result` and `Error` in [`../error-handling.md`](../error-handling.md), and `View` in [`../components/view-syntax.md`](../components/view-syntax.md); `Range<T>` is specified above in this file. `Ptr` is specified in [`../ffi.md`](../ffi.md); it names an opaque foreign handle, not a value type, and is reserved for that reason. Elsewhere — as a type parameter name or an ordinary value binding — a built-in type name is an ordinary identifier, though using one conflicts with the naming conventions in [`../names.md`](../names.md).
+Declaring a type with one of these names at module scope is a compile-time error (`E0106`). The primitive value types need no entry in this list: their spellings are keywords, stopped at the lexical layer before a declaration is ever checked. `List`, `Array`, `Map`, `Set`, and `StringBuilder` are specified in [`composite-types.md`](composite-types.md), `Task<T>` in [`function-types.md`](function-types.md), `Result` and `Error` in [`../error-handling.md`](../error-handling.md); `Range<T>` is specified above in this file. `Ptr` is specified in [`../ffi.md`](../ffi.md); it names an opaque foreign handle, not a value type, and is reserved for that reason. Elsewhere — as a type parameter name or an ordinary value binding — a built-in type name is an ordinary identifier, though using one conflicts with the naming conventions in [`../names.md`](../names.md).

@@ -65,7 +65,6 @@ code MUST NOT be reused for a different failure.
 | `E0401`–`E0499` | mutability, ownership, borrowing, shared state, and spawn | [`../statements/let-and-assignment.md`](../statements/let-and-assignment.md), [`../memory-and-runtime.md`](../memory-and-runtime.md), [`../expressions/closures.md`](../expressions/closures.md), [`../concurrency.md`](../concurrency.md) |
 | `E0501`–`E0599` | `async` and `await` | [`../expressions/async-expressions.md`](../expressions/async-expressions.md) |
 | `E0601`–`E0699` | modules, visibility, entry point | [modules](../modules/README.md) |
-| `E0701`–`E0799` | components | [`../components/README.md`](../components/README.md) |
 | `E0801`–`E0899` | traits, impls, generic bounds | [`../types/traits.md`](../types/traits.md), [`../types/generics.md`](../types/generics.md) |
 | `E0901`–`E0999` | foreign boundary: extern signatures, ABI tags, extern calls | [`../ffi.md`](../ffi.md) |
 | `E1001`–`E1099` | macros, compile-time execution, expansion | [builtins/errors.md](../builtins/errors.md) |
@@ -73,7 +72,9 @@ code MUST NOT be reused for a different failure.
 
 The table above is a coarse map of the families; a family's codes may be
 spread across several chapters. The `Specified in` column of the tables below
-gives the precise chapter for each individual code.
+gives the precise chapter for each individual code. `E0701`–`E0799` are
+**retired and reserved**: they diagnosed the component layer, which is no
+longer part of the language, and the numbers are never reused.
 
 Every diagnostic of the families below is reported with the category
 `semantic`; the categories `lexical` and `syntax` name earlier phases of the
@@ -146,7 +147,7 @@ derive, or interpolated — own `E0212` and give it the same message.
 | `E0201` | a value is not assignable to a type that is known: an annotation or annotated initializer, a condition, a list element, an assignment, mixed fixed-bit operands, an operator applied to an `unknown` operand | `let s: string = 42` | ``expected `string`, found `int` `` | [checking-rules.md](checking-rules.md) |
 | `E0202` | an argument is not assignable to its parameter | `greet(42)` | ``expected `string`, found `int` `` | [calls.md](../expressions/calls.md) |
 | `E0203` | a `return` operand or a final expression differs from the declared return type | `fn f(): int { "x" }` | ``expected `int`, found `string` `` | [return-and-block.md](../statements/return-and-block.md) |
-| `E0204` | a callee has no function or component type | `let n = 1` then `n()` | `` `int` is not callable `` | [calls.md](../expressions/calls.md) |
+| `E0204` | a callee has no function type | `let n = 1` then `n()` | `` `int` is not callable `` | [calls.md](../expressions/calls.md) |
 | `E0205` | a required field is absent from an initializer | `User(name: "A")` with `age` required | ``missing field `age` in initializer of `User` `` | [composite-types.md](../types/composite-types.md) |
 | `E0206` | a field does not exist on the type — in a read, an initializer, or a destructuring | `u.namee`, `let { age } = u` | `` `User` has no field `age` `` | [checking-rules.md](checking-rules.md) |
 | `E0207` | the number of arguments is wrong | `f(1, 2)` for `fn f(a: int)` | ``expected 1 argument, found 2`` | [calls.md](../expressions/calls.md) |
@@ -219,7 +220,7 @@ so the first note implies the type has neither implementation.
 
 | Code | Trigger | Example | Message shape | Specified in |
 |------|---------|---------|---------------|--------------|
-| `E0501` | `await` is written outside an `async` context: in a non-`async` function or closure body, in a component body, in an `@Effect` body, at module top level, or in a `#[test]` function that is not marked `async` | `await t` in a plain `fn` | `` `await` outside of an `async` context `` | [async-expressions.md](../expressions/async-expressions.md) |
+| `E0501` | `await` is written outside an `async` context: in a non-`async` function or closure body, at module top level, or in a `#[test]` function that is not marked `async` | `await t` in a plain `fn` | `` `await` outside of an `async` context `` | [async-expressions.md](../expressions/async-expressions.md) |
 | `E0502` | the operand of `await` is not a `Task<T>` | `await 3` | ``cannot await `int`; expected `Task<T>` `` | [async-expressions.md](../expressions/async-expressions.md) |
 | `E0503` | an `async` body returns a value that differs from its declared type | returning `Task<int>` from `async fn f(): int` | ``expected `int`, found `Task<int>` `` | [async-expressions.md](../expressions/async-expressions.md) |
 
@@ -231,10 +232,10 @@ so the first note implies the type has neither implementation.
 | `E0602` | a name exists but is not visible here | `use math::helper` with private `helper` | `` `helper` is private to `math` `` | [import-export.md](../modules/import-export.md) |
 | `E0604` | a `pub` signature mentions a type that is not part of the declaring module's interface — not `pub` there, not exported there by a `pub use` chain, not universally visible | `pub fn load(): Cache` | ``private type `Cache` in public interface`` | [visibility.md](../modules/visibility.md) |
 | `E0605` | a header form — `mod`, `use`, `pub use` — is written outside the file's header | a `use` after a top-level `fn` | ``module and use declarations must appear at the top of the file`` | [source-files.md](../modules/source-files.md) |
-| `E0606` | a type-only binding — declared by `use type`, or propagated through a `pub use` chain — is used where a value is required | `let u = User` after `use type ui::User` | `` `User` is a type-only binding and is not a value `` | [import-export.md](../modules/import-export.md) |
+| `E0606` | a type-only binding — declared by `use type`, or propagated through a `pub use` chain — is used where a value is required | `let u = User` after `use type net::User` | `` `User` is a type-only binding and is not a value `` | [import-export.md](../modules/import-export.md) |
 | `E0607` | a path head resolves to nothing: an unknown package name, a missing `mod` file, `super` above the package root | `mod shapes;` with no `shapes.xulo` | ``cannot resolve `shapes` `` | [import-export.md](../modules/import-export.md) |
 | `E0608` | the package's root module declares no `main` | a root module without `main` | ``entry module does not declare `main` `` | [source-files.md](../modules/source-files.md) |
-| `E0609` | `main` has parameters or any return type but `unit` or `View` | `fn main(argc: int)` | `` `main` must take no parameters `` | [source-files.md](../modules/source-files.md) |
+| `E0609` | `main` has parameters or any return type but `unit` | `fn main(argc: int)` | `` `main` must take no parameters `` | [source-files.md](../modules/source-files.md) |
 | `E0610` | a `mod` declaration resolves to a file that is already the body of another module, or to the file that declares it | root `form.xulo` declaring `mod form;` | ``file `form.xulo` is the body of more than one module`` | [import-export.md](../modules/import-export.md) |
 | `E0611` | a file-scope initializer directly reads a file-scope `let` of a module that initializes after it, or directly calls a function declared in such a module | `let snap = config::N` in `stats.xulo`, with `mod config` ordered after `mod stats` | `` `config::N` is used before `config` initializes `` | [visibility.md](../modules/visibility.md) |
 
@@ -242,27 +243,6 @@ so the first note implies the type has neither implementation.
 declaration-built tree, initialization order is structural, so no cycle can
 prevent an order from existing, and the number is never reused
 ([visibility.md](../modules/visibility.md)).
-
-### Component errors
-
-| Code | Trigger | Example | Message shape | Specified in |
-|------|---------|---------|---------------|--------------|
-| `E0701` | `@State`, `@Store`, `@Effect`, or `@Environment` is not a top-level item of a component body | `@State` in an ordinary `fn` | `` `@State` is only valid at the top level of a component body `` | [components/README.md](../components/README.md) |
-| `E0702` | a child item is not a `string`, `View`, or `List<View>` — including an un-narrowed `View?`, a binding, an assignment, or a `return` | `Row { count }` | ``child of type `int` is not a `View` `` | [view-syntax.md](../components/view-syntax.md) |
-| `E0703` | `$` is written outside an argument position, or on a name that is not a bindable state place of the enclosing component body | `$tally` with no `@State tally` | `` `$tally` does not name a state declaration `` | [binding.md](../components/binding.md) |
-| `E0704` | a component body's trailing expression is not a `View` | `fn Panel(): View { 42 }` | ``expected `View`, found `int` `` | [view-syntax.md](../components/view-syntax.md) |
-| `E0705` | a component block follows a call to a function that does not declare `View` | `greet("Ada") { … }` | `` `greet` does not return `View`, so it takes no component block `` | [checking-rules.md](checking-rules.md) |
-| `E0706` | `await` in a component body or an `@Effect` body | `await load()` inside a component | `` `await` is not allowed in a component body `` | [effect.md](../components/effect.md) |
-| `E0707` | a component invocation has neither an argument list nor a block | `Counter` used where a call is required | ``component invocation requires an argument list or a block`` | [view-syntax.md](../components/view-syntax.md) |
-| `E0708` | the dependency list of an `@Effect` is not a list literal | `@Effect fn() { … }, count` | ``the dependency list of `@Effect` must be a list literal`` | [effect.md](../components/effect.md) |
-| `E0709` | the value of an `@Effect` declaration is not a `fn(): unit` | `@Effect fn(): int { … }` | `` `@Effect` requires a function of type `fn(): unit` `` | [effect.md](../components/effect.md) |
-| `E0710` | an `@Environment` declaration omits its type annotation | `@Environment let router` | `` `@Environment` requires a type annotation `` | [environment.md](../components/environment.md) |
-| `E0711` | `$` is written in an argument to something that is not a component | `print($count)` | `` `$count` may only be passed to a component `` | [binding.md](../components/binding.md) |
-| `E0712` | a `$` place is a field path or otherwise not a single state cell | `Input(value: $user.name)` | `` `$user.name` is not a single state binding `` | [binding.md](../components/binding.md) |
-
-Argument failures inside a component invocation — an unknown label, too many
-or too few arguments, an argument of the wrong type, an undeclared callee — are
-reported with the call codes `E0202`, `E0204`, `E0207`, and `E0208`.
 
 ### Trait and generic errors
 

@@ -46,10 +46,10 @@ holds and what an assignment does.
 | **Value** | `bool`, `string`, `int`, `float`, `number`, fixed-bit numerics, `null`, `unit`, `struct`, `enum`, `Array<T, N>`, `Range<T>`, tuples | the value itself | a fresh, independent copy of `e`'s value; a `struct`, `enum`, `Array`, or tuple copy is shallow — each field or element is copied by its own category |
 | **Reference** | `List<T>`, `Map<K, V>`, `Set<T>`, `StringBuilder` | a reference to one shared value | the same value, shared: `x` and `e` then denote the one underlying value |
 
-Four further values carry **identity** rather than content — function values
-(closures), `Task<T>`, `View`, and `Error` — and behave as references to a
-single, distinct thing: two such values are the same only when they are the
-same value ([Equality and identity](#equality-and-identity)).
+Three further values carry **identity** rather than content — function values
+(closures), `Task<T>`, and `Error` — and behave as references to a single,
+distinct thing: two such values are the same only when they are the same value
+([Equality and identity](#equality-and-identity)).
 
 Consequences that follow directly from the table:
 
@@ -286,7 +286,7 @@ may be richer; the public `ast::Value` is the subset a macro sees.
 `string`, `struct`, `enum`, `Range`, `List`, `Array`, `Map`, `Set`,
 `StringBuilder`, and tuples (element-wise, equal arity) — as specified in
 [`expressions/operators.md`](expressions/operators.md). Identity-carrying
-values — function values, `Task<T>`, `View`, and `Error` — are compared by
+values — function values, `Task<T>`, and `Error` — are compared by
 identity: `==` is `true` exactly when both operands denote the same value.
 
 - Identity is stable under `copy`: copying an identity-carrying value yields
@@ -363,8 +363,8 @@ initializer, an argument, or a `return` operand.
   Copying a cyclic structure terminates: a value already being copied is
   represented by the copy made for it, so the copy graph mirrors the
   original.
-- Identity-carrying values — function values, `Task<T>`, `View`, `Error` — are
-  not duplicated: the copy is the same value. There is no way to clone a task
+- Identity-carrying values — function values, `Task<T>`, `Error` — are not
+  duplicated: the copy is the same value. There is no way to clone a task
   in flight or to split a closure's captured storage by copying it.
 - `copy` of an already value-semantic value is redundant but legal; it yields
   an equal value.
@@ -622,7 +622,6 @@ condition occurs, and there is no handler for it.
 | Shift amount out of range | `<<` or `>>` whose amount is negative or at or past the operands' bit width, on non-constant operands | [`expressions/operators.md`](expressions/operators.md) |
 | Arithmetic overflow | an `int` or fixed-bit operation whose result exceeds its type, on non-constant operands | [`types/primitive-types.md`](types/primitive-types.md) |
 | `Math::to_fixed` digits out of range | `Math::to_fixed` is called with `digits` outside `0..=15` | [`builtins/intrinsic-functions.md`](builtins/intrinsic-functions.md) |
-| Unprovided environment key | reading an `@Environment` key no provision supplies | [`components/environment.md`](components/environment.md) |
 | Stack or task exhaustion | recursion depth or the runtime's task limit is exceeded | [`functions.md`](functions.md) |
 
 [`concurrency.md`](concurrency.md) defines two further runtime failures of its
@@ -635,9 +634,8 @@ The language has no I/O and no `exit` function; how a program ends is a
 property of the program and the host environment
 ([`README.md`](README.md), § 1.1).
 
-- A program that terminates normally — `main` returns `unit`, the task
-  returned by an `async` `main` settles, or the presentation target of a
-  `View` program closes — exits with status **0**.
+- A program that terminates normally — `main` returns `unit`, or the task
+  returned by an `async` `main` settles — exits with status **0**.
 - A runtime failure that ends the program — a panic, and with it any
   condition of the closed tables above — exits with a **nonzero** status.
   The exact nonzero values, and how the failure is presented to the

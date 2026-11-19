@@ -292,45 +292,6 @@ interface DestructuringTargetNode extends BaseNode {
 }
 ```
 
-### Component declarations
-
-`ComponentDecl = StateDecl | StoreDecl | EffectDecl | EnvironmentDecl` is a closed set of four `@` forms, not a general attribute syntax: `grammar.md` admits no other `@` declaration, so the AST has four dedicated nodes rather than an `Attribute` wrapper carrying a name and arguments. General declaration attributes are the `#[…]` forms — the `AttributeNode` above — and they appear on no component declaration; neither marker enters the other's territory ([`types/traits.md`](types/traits.md)).
-
-```typescript
-type ComponentDeclaration =
-  | StateDeclaration
-  | StoreDeclaration
-  | EffectDeclaration
-  | EnvironmentDeclaration;
-
-interface StateDeclaration extends BaseNode {
-  type: 'StateDeclaration';
-  name: IdentifierNode;
-  varType: TypeNode | null;
-  init: ExpressionNode;
-}
-
-interface StoreDeclaration extends BaseNode {
-  type: 'StoreDeclaration';
-  names: IdentifierNode[];
-  init: ExpressionNode;
-}
-
-interface EffectDeclaration extends BaseNode {
-  type: 'EffectDeclaration';
-  value: ExpressionNode;
-  dependencies: ExpressionNode | null;
-}
-
-interface EnvironmentDeclaration extends BaseNode {
-  type: 'EnvironmentDeclaration';
-  name: IdentifierNode;
-  varType: TypeNode;
-}
-```
-
-`EffectDeclaration.dependencies` is the optional expression written after the `,` — a list literal when the declaration is well-formed, and anything else when it is not, which is the shape `E0708` diagnoses. `EnvironmentDeclaration.varType` is required: the production takes no optional annotation, and a declaration written without one is `E0710`.
-
 ## Module and use nodes
 
 ```typescript
@@ -555,7 +516,7 @@ interface FnTypeParamNode extends BaseNode {
 }
 ```
 
-`NamedType` carries the `Path` of a named type, so `ui::Thing` keeps its
+`NamedType` carries the `Path` of a named type, so `net::Client` keeps its
 head and segments; `GenericType` adds the `TypeArgs` of an application to the
 same path. `PrimitiveType` is the keyword form (`int`, `string`, `unit`, …), so
 a primitive is not flattened into a named type.
@@ -604,8 +565,7 @@ type ExpressionNode =
   | TupleExpr
   | PathExpr
   | SpawnExpr
-  | LockExpr
-  | ComponentExpr;
+  | LockExpr;
 
 interface MacroCallExpr extends BaseNode {
   type: 'MacroCallExpr';
@@ -843,14 +803,6 @@ interface LockExpr extends BaseNode {
   body: BlockNode;
 }
 
-interface ComponentExpr extends BaseNode {
-  type: 'ComponentExpr';
-  name: IdentifierNode;
-  typeArgs: TypeNode[] | null;  // null: no <...>; empty: <>
-  args: ArgNode[] | null;       // null: bare block form `Foo { … }`
-  children: ComponentBlockNode;
-}
-
 interface TemplateLiteralNode extends BaseNode {
   type: 'TemplateLiteral';
   quasis: TemplateElementNode[];
@@ -869,12 +821,11 @@ interface TemplateElementNode extends BaseNode {
 
 - `BinaryExpr.op` is the operator as written, and the node covers every level of the precedence table that takes two expressions: arithmetic, the word operators `and` / `or`, bitwise and shift, `==` / `!=`, the relational operators, and the nullish `??`. `is` is not one of them — it takes a type on the right, which is why it is `IsExpr` — and neither is a range, which is `RangeExpr` with `op` naming whether the upper bound is included: `..=` includes it, `..<` excludes it.
 - `UnaryExpr.op` covers the prefix operators that are not `await`: `await` has its own node because it is the only one whose operand must be a `Task`.
-- `CallExpr.typeArgs` and `ComponentExpr.typeArgs` carry an explicit `CallTypeArgs` list; `null` means no list is written and an empty array is the written `<>`.
+- `CallExpr.typeArgs` carries an explicit `CallTypeArgs` list; `null` means no list is written and an empty array is the written `<>`.
 - `MemberExpr.optional` distinguishes `.` from `?.`. The property is a name or an integer literal, since the production admits both.
 - `MapExpr` is a union because `Map<K, V>{ … }` and a brace map take different pieces: a typed map records its written `TypeArgs` and entries only, while a brace map has identifier-keyed fields and spreads. The two types of a `Map<K, V>` application are checked from `TypedMapExpr.typeArgs`, so a wrong count survives to the diagnostic rather than being lost at parse time.
 - `SpawnExpr` is a union because `SpawnExpression` has two unrelated forms: `spawn [mode] async Block` runs a block, and `spawn .process Type { … }` starts a service. `BlockSpawnExpr.mode` is `default` when the target is written bare, and `on` is the only mode that carries an expression.
 - `LockExpr.target` is a bare identifier, matching `LockExpression = "lock" Identifier Block`.
-- A component invocation that carries a children block is a `ComponentExpr`; one written with an argument list and no block parses as an ordinary call through `PostfixOperand` and is therefore a `CallExpr`. The two read the same, and a `ComponentExpr` always has its children block, so `children` is never `null`. Its `args` is `null` for the bare-block form `Foo { … }` and an array for the parenthesized form, empty for `Foo() { … }` ([`grammar.md`](grammar.md), [`components/view-syntax.md`](components/view-syntax.md)).
 - The union has no node for `AssignmentExpression` as a general expression: an assignment is written only through the `Assignment` statement and its right-hand side. `ExpressionStatement = TernaryExpression` stops below assignment, while `AssignmentNode.value` is an `ExpressionNode` or another `AssignmentNode`, so `a = b = c` nests as `a = (b = c)` ([`grammar.md`](grammar.md)).
 
 ## Patterns
@@ -954,7 +905,6 @@ type StatementNode =
   | FnDeclaration
   | LetDeclaration
   | ConstDeclaration
-  | ComponentDeclaration
   | ReturnStatement
   | BreakStatement
   | ContinueStatement
@@ -1010,7 +960,7 @@ interface WhileStatement extends BaseNode {
 }
 ```
 
-`Statement = ( FnDecl | LetDecl | ConstDecl | ComponentDecl | ReturnStmt | BreakStmt | ContinueStmt | DeferStmt | Assignment | ExpressionStatement | ForStmt | WhileStmt ) StatementEnd`. A `Block` is not one of them — a block is the body of a construct, never a statement. The optional terminator is recorded as `ExpressionStatement.hasSemicolon`, because only there does it decide whether a final expression yields the block's value; for every other statement it is unobservable and `span` covers it. `AssignmentNode.target` is a `PlaceNode`, not a general expression, which is what makes an assignment a statement rather than an expression. `AssignmentNode.value` is an `ExpressionNode` or another `AssignmentNode`, so a chained assignment keeps its nesting. `DeferStatement.operand` is an `ExpressionNode` or a `BlockNode`, recorded as written; the operand's value is discarded when it runs.
+`Statement = ( FnDecl | LetDecl | ConstDecl | ReturnStmt | BreakStmt | ContinueStmt | DeferStmt | Assignment | ExpressionStatement | ForStmt | WhileStmt ) StatementEnd`. A `Block` is not one of them — a block is the body of a construct, never a statement. The optional terminator is recorded as `ExpressionStatement.hasSemicolon`, because only there does it decide whether a final expression yields the block's value; for every other statement it is unobservable and `span` covers it. `AssignmentNode.target` is a `PlaceNode`, not a general expression, which is what makes an assignment a statement rather than an expression. `AssignmentNode.value` is an `ExpressionNode` or another `AssignmentNode`, so a chained assignment keeps its nesting. `DeferStatement.operand` is an `ExpressionNode` or a `BlockNode`, recorded as written; the operand's value is discarded when it runs.
 
 ## Common Nodes
 
@@ -1025,22 +975,10 @@ interface BlockNode extends BaseNode {
   body: StatementNode[];
 }
 
-interface ComponentBlockNode extends BaseNode {
-  type: 'ComponentBlock';
-  children: ChildItemNode[];
-}
-
-type ChildItemNode = ExpressionNode | ForStatement;
-
 interface ArgNode extends BaseNode {
   type: 'Arg';
   name: IdentifierNode | null;
-  value: ExpressionNode | BindingExprNode;
-}
-
-interface BindingExprNode extends BaseNode {
-  type: 'BindingExpr';
-  place: PlaceNode;
+  value: ExpressionNode;
 }
 
 type PlaceNode = IdentifierNode | MemberPlaceNode | IndexPlaceNode;
@@ -1070,21 +1008,12 @@ interface FieldInitNode extends BaseNode {
 ```
 
 `BlockNode` holds statements and is the body of a function, an `if`, a `for`,
-or a `while`. A component's children block is a different node:
-`ComponentBlock = "{" { ChildItem } "}"` with `ChildItem = Expression |
-ForStmt`, so its `children` are child items and never statements, bindings, or
-assignments ([`grammar.md`](grammar.md),
-[`components/view-syntax.md`](components/view-syntax.md)).
+or a `while`.
 
 `ArgNode.name` is the argument label, `null` when the argument is positional.
-Its `value` is an expression, or — when the argument is written `$place` — a
-`BindingExprNode`, which is not an expression: a `$` argument does not evaluate
-to something a program may bind, store, index, or pass on, and its `place` is
-the `Place` the grammar accepts there, so a dotted or indexed place such as
-`user.name` or `xs[0]` is representable and is rejected by the checker as
-`E0712` ([`components/binding.md`](components/binding.md)).
+Its `value` is an expression.
 
-`PlaceNode` mirrors `Place = Identifier | Place "." Identifier | Place "." IntegerLiteral | Place "[" Expression "]" | "(" Place ")"`; the parenthesized form adds no node (the inner place is used), and `IndexPlaceNode` carries a subscript. It is never a general expression; it is what an assignment target and a `$` place are made of.
+`PlaceNode` mirrors `Place = Identifier | Place "." Identifier | Place "." IntegerLiteral | Place "[" Expression "]" | "(" Place ")"`; the parenthesized form adds no node (the inner place is used), and `IndexPlaceNode` carries a subscript. It is never a general expression; it is what an assignment target is made of.
 
 ## Serialization Format
 

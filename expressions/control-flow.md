@@ -189,7 +189,7 @@ match score {          // statement position: the arm values are discarded
   [`if` expressions](#if-expressions)).
 - The written type MUST be a **testable type**: a base type name (`int`,
   `string`, `bool`, `float`, `number`, the fixed-bit numerics, `null`,
-  `unit`, `View`), a non-generic `struct` or `enum`, `unknown`, or an optional
+  `unit`), a non-generic `struct` or `enum`, `unknown`, or an optional
   or union built from testable types (`string?`, `string | int`). A type
   argument list (`List<int>`, `Map<string, int>`) and a type parameter may
   never appear in a pattern, and any other type — a `List`, a `Map`, a

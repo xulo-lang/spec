@@ -123,7 +123,7 @@ project's dependency list, as the ecosystem already writes it:
 [dependencies]
 lsp-server = "0.8"
 clap       = { version = "4.6.6", alias = "clap_lib" }
-"@xulo/ui" = { version = "1.2",    alias = "ui" }
+"@acme/http" = { version = "1.2",  alias = "http" }
 ```
 
 What this specification requires is only the shape of the rule, as it was
@@ -137,7 +137,7 @@ Additionally, a conforming manifest maps every dependency to exactly one
 |--------------|-----------|---------|
 | identifier (`clap`) | the key, unless `alias` renames it | optional |
 | kebab-case (`lsp-server`) | the key, unless `alias` renames it | optional |
-| anything else (`"@xulo/ui"`) | the `alias` | **required** |
+| anything else (`"@acme/http"`) | the `alias` | **required** |
 
 When `alias` is present it **replaces** the key as the dependency's only
 name in source: the key remains the manifest's identity for tooling, and a
@@ -181,7 +181,7 @@ export of the target: an unknown name is `E0601`, a private one is `E0602`.
 ### Grouped use
 
 ```xulo
-use ui::{HStack, Button};
+use net::{Client, Request};
 use form::{validate, fields::Field};
 ```
 
@@ -204,7 +204,7 @@ once, at the glob.
 ### Type-only use
 
 ```xulo
-use type ui::User;
+use type net::User;
 ```
 
 `use type` — the marker follows `use`, before the path — binds the listed
@@ -245,9 +245,9 @@ pub mod form;             // the namespace and its pub members
 from path to interface:
 
 ```xulo
-pub use ui::hstack::HStack;      // binds HStack here AND exports it
-pub use ui::hstack::Button as Btn;
-pub use ui::{VStack, Text};
+pub use net::http::Client;       // binds Client here AND exports it
+pub use net::http::Request as Req;
+pub use net::{Response, Body};
 pub use lsp-server::*;           // binds and exports the whole export set
 pub use { add, PI };             // re-exports names already in this file
 ```
@@ -435,7 +435,7 @@ fn norm(x: float, y: float): float {
 | Path names a member that is not `pub` | `E0602` | `use math::helper` with `fn helper` unmarked |
 | `pub use { x }` where `x` is a private local declaration | `E0602` | `struct S { … }` then `pub use { S }` |
 | `pub use path::x` where the path's source keeps `x` private | `E0602` | `pub use math::helper` |
-| Type-only binding used in a value position | `E0606` | `let u = User` after `use type ui::User` |
+| Type-only binding used in a value position | `E0606` | `let u = User` after `use type net::User` |
 | Path head unresolvable — unknown package, missing `mod` file, `super` above the root | `E0607` | `mod shapes;` with no `shapes.xulo` |
 | Header form written in the body | `E0605` | a `use` after a top-level `fn` |
 | A `mod` file claimed twice, or by the file that declares it | `E0610` | root `form.xulo` declaring `mod form;` |
