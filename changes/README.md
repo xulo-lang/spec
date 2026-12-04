@@ -101,6 +101,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [change-reserved-std-precedence/](change-reserved-std-precedence/proposal.md) | proposed | The bare `use std;` stays `E0607` because it names the standard-library root, which has no members; `E0114` covers a `use`/`pub use` binding that gives the local name `std` to another module or member. |
 
 ## Archived
 
