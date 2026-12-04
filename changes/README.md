@@ -100,6 +100,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [change-sandbox-resource-boundary/](change-sandbox-resource-boundary/proposal.md) | draft | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources; indirect reach is `E1007`. |
 
 ## Archived
 
