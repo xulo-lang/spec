@@ -37,7 +37,7 @@ Replace the resource table with:
 Add this section after "Allowed and forbidden":
 
 The sandbox is a resource boundary, not a module whitelist. A macro MAY call an
-ordinary function or a library function when the call's transitive effects
+ordinary function or a pure library function when the call's transitive effects
 reach only the allowed resources. A pure library function — one that reads no
 filesystem, network, environment, process, clock, or random source, and writes
 no output — is allowed. Determinism is a separate requirement: an expansion

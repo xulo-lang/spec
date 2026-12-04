@@ -7,8 +7,7 @@
 - [ ] Fold "writing output" into the `E1007` row's examples in
       `type-system/errors.md`.
 - [ ] Check `builtins/errors.md`'s `E1007` table row: it names "the forbidden
-      operation" generically and needs no resource list change beyond the
-      example note.
+      operation" generically, so only the example note needs updating.
 - [ ] When the change lands, move this directory to `changes/archive/` with
       status `accepted` and update the change index in `changes/README.md`.
 - [ ] Confirm `execution.md`'s determinism rule is referenced, not changed:
