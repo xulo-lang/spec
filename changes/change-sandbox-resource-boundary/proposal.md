@@ -1,6 +1,6 @@
 # Change Sandbox Resource Boundary
 
-**Status:** draft · **Date:** 2026-12-04 · **Affects:**
+**Status:** review · **Date:** 2026-12-04 · **Affects:**
 `builtins/sandbox.md`, `builtins/errors.md`, `changes/README.md`
 
 ## Summary
@@ -44,7 +44,7 @@ The chapter contains three readings that do not agree:
   process streams. The table has no output row, and the `E1007` note does not
   name output. Compile-time output is therefore unclassified.
 
-The standard-library layering draft (outside this repository) proposes that
+The standard-library layering decision (outside this repository) proposes that
 macros may use deterministic pure `std`. That policy needs the sandbox to say
 plainly that the boundary is the transitive resource effect, so a pure JSON
 parser is allowed and a filesystem call behind a helper is not.
@@ -69,10 +69,10 @@ Out of scope:
 
 ## Relationship to other work
 
-The standard-library layering draft proposes the macro policy that makes this
+The standard-library layering decision proposes the macro policy that makes this
 clarification load-bearing. This change is correct on its own: the chapter
 already intends a resource boundary, but says it ambiguously. It does not
-depend on that draft being accepted, and it does not alter the determinism rule
+depend on that decision being accepted, and it does not alter the determinism rule
 or the cache key.
 
 ## Deltas

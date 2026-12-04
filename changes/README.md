@@ -11,9 +11,10 @@ and a chapter disagree, the chapter governs.
 
 Every change passes through the same stages:
 
-- **Draft.** The change directory exists with the three required artifacts —
+- **Proposed.** The change directory exists with the three required artifacts —
   `proposal.md`, `design.md`, and at least one file under `specs/` — and the
-  [index](#index) records it with status `draft`. A draft MAY be edited freely.
+  [index](#index) records it with status `proposed`. A proposal MAY be edited
+  freely.
 - **Review.** The proposal is being evaluated: the alternatives in `design.md`
   are weighed against the chosen design, the deltas in `specs/` are checked
   against the chapters they claim to replace, and the scope is confirmed. The
@@ -31,7 +32,7 @@ Two rules hold at every stage:
    future text, never as present fact.
 2. **A change is folded in whole or not at all.** Partial folding would leave
    the chapters inconsistent with one another, so a change that cannot be
-   applied completely stays in draft.
+   applied completely stays proposed.
 
 ## Directory layout
 
@@ -100,7 +101,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-sandbox-resource-boundary/](change-sandbox-resource-boundary/proposal.md) | draft | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources; indirect reach is `E1007`. |
+| [change-sandbox-resource-boundary/](change-sandbox-resource-boundary/proposal.md) | review | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources; indirect reach is `E1007`. |
 
 ## Archived
 
