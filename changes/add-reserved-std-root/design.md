@@ -96,6 +96,15 @@ Rejected.
 says so”). A manifest entry named `std` would shadow the built-in root without
 any header spelling to reject. Rejected.
 
+### Exempt globs: report only explicit `std` bindings
+
+**Cost.** `use dep::*` binds plain names, including `std`, and bindings in scope
+take precedence over the built-in tree. Exempting globs would leave the one
+indirect route by which a dependency could shadow `std` for every file that
+globs it, without a single explicit `std` spelling to reject. Globs already
+fail `E0104` when they contribute a name the file also declares, so making them
+answer for a reserved name is the same treatment. Rejected.
+
 ### Reject `std` as a package's own `[package].name`
 
 **Cost.** A package's own name is manifest identity, not a path name: other
@@ -115,6 +124,14 @@ name, and would broaden the change into manifest format policy. Out of scope.
   `use` gets `E0114` with a direct repair. A program whose manifest names a
   dependency `std` gets the manifest error and can add `alias`.
 - No grammar changes, no keyword changes, and no change to local shadowing.
+- **A glob is checked against the module it names.** `use dep::*` is `E0114`
+  when `dep` exports a name `std`, so adding that export to a dependency can
+  make a downstream glob fail without any edit to the downstream file. That is
+  the sensitivity globs already have to `E0104` when they contribute a name the
+  file also declares; it is not new to this change. Exempting globs would leave
+  the one indirect route by which `std` could still be shadowed, so the check
+  stays. A file that does not want the exposure names the members it uses
+  instead of globbing.
 - The package manager and the checker implement the two halves independently:
   the manifest error is raised while reading the manifest, `E0114` while
   resolving a header. A conforming toolchain reports the manifest error first,
