@@ -101,7 +101,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-reserved-std-precedence/](change-reserved-std-precedence/proposal.md) | proposed | The bare `use std;` stays `E0607` because it names the standard-library root, which has no members; `E0114` covers a `use`/`pub use` binding that gives the local name `std` to another module or member. |
 
 ## Archived
 
@@ -110,6 +109,7 @@ with their final status.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/change-reserved-std-precedence/](archive/change-reserved-std-precedence/proposal.md) | accepted | The bare `use std;` stays `E0607` because it names the standard-library root, which has no members; `E0114` covers a `use`/`pub use` binding that gives the local name `std` to another module or member. |
 | [archive/add-reserved-std-root/](archive/add-reserved-std-root/proposal.md) | accepted | `std` is reserved in the two places that can shadow the standard library: a manifest MUST NOT map a dependency to the path name `std`, a root-level `mod std` or a `use`/`pub use` binding whose local name is `std` is the new `E0114`; `std` stays an ordinary identifier in a function body. |
 | [archive/change-sandbox-resource-boundary/](archive/change-sandbox-resource-boundary/proposal.md) | accepted | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources and the adjacent resource lists; unknown call targets are treated conservatively; indirect reach is `E1007`. |
 | [archive/change-macro-cache-key/](archive/change-macro-cache-key/proposal.md) | accepted | The macro expansion cache key covers the bodies of reachable functions and the definitions of reachable macros in any module, transitively; the invalidation rule is reworded to match, and expansions with a computed `ast::call_*` name are not cached. |
