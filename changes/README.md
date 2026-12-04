@@ -101,7 +101,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-sandbox-resource-boundary/](change-sandbox-resource-boundary/proposal.md) | review | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources and the adjacent resource lists; unknown call targets are treated conservatively; indirect reach is `E1007`. |
 
 ## Archived
 
@@ -110,6 +109,7 @@ with their final status.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/change-sandbox-resource-boundary/](archive/change-sandbox-resource-boundary/proposal.md) | accepted | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources and the adjacent resource lists; unknown call targets are treated conservatively; indirect reach is `E1007`. |
 | [archive/change-macro-cache-key/](archive/change-macro-cache-key/proposal.md) | accepted | The macro expansion cache key covers the bodies of reachable functions and the definitions of reachable macros in any module, transitively; the invalidation rule is reworded to match, and expansions with a computed `ast::call_*` name are not cached. |
 | [archive/remove-component-layer/](archive/remove-component-layer/proposal.md) | accepted | Delete the UI/component layer: `components/`, `View`, `@State`/`@Store`/`@Effect`/`@Environment`, component blocks and `$` binding arguments; `main` returns `unit` only; retire `E0701`–`E0799`; release `View` and `@`; reframe the specification as a systems language with UI left to `std/ui`; version `0.2.0`. |
 | [archive/change-snake-case-naming/](archive/change-snake-case-naming/proposal.md) | accepted | Functions, methods, variables, parameters, and fields use snake_case; official built-in names follow; types, variants, and constants keep their present casing, while parameters declared as component attributes keep lowerCamelCase; no new diagnostic. |

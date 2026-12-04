@@ -1,6 +1,6 @@
 # Change Sandbox Resource Boundary
 
-**Status:** review · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `builtins/sandbox.md`, `builtins/execution.md`, `builtins/errors.md`,
 `type-system/errors.md`, `changes/README.md`
 

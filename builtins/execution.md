@@ -54,7 +54,7 @@ strategy is an implementation choice.
 ## Execution
 
 The implementation evaluates the macro body with the ordinary semantics of
-Xulo functions. The sandbox rules ([sandbox.md](sandbox.md)) forbid filesystem,
+Xulo functions. The sandbox rules ([sandbox.md](sandbox.md)) forbid output, filesystem,
 network, environment, process, concurrency, wall-clock, and random access; the
 only date source is `ast::compile_date()`.
 

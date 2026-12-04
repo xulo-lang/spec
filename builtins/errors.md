@@ -165,8 +165,9 @@ error[E1007] semantic: macro `sql` cannot access the filesystem
 12 |   let text = File::read(path)
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: compile-time macros may not access the filesystem, network,
-           environment, processes, concurrency, wall-clock time, or randomness
+   = note: compile-time macros may not write output or access the filesystem,
+           network, environment, processes, concurrency, wall-clock time, or
+           randomness
 ```
 
 ### `E1008` macro-reported error

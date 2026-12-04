@@ -1,14 +1,16 @@
 # Macro Sandbox
 
 Compile-time execution is sandboxed: a macro can read the program's
-compile-time context and construct AST, and nothing else. The sandbox exists
-so that compiling an untrusted package cannot read the user's files, open
-sockets, or make the build depend on the wall clock.
+compile-time context, construct AST, and call ordinary functions and pure
+library code whose transitive effects reach no forbidden resource. The sandbox
+exists so that compiling an untrusted package cannot read the user's files,
+open sockets, write output, or make the build depend on the wall clock.
 
 ## Allowed and forbidden
 
 | Resource | Compile-time access |
 |----------|---------------------|
+| Output (`print`, `println`, the process streams) | forbidden |
 | Filesystem | forbidden |
 | Network | forbidden |
 | Environment variables | forbidden |
@@ -23,6 +25,37 @@ sockets, or make the build depend on the wall clock.
 The table is exhaustive for this version. A macro that reaches a forbidden
 resource fails the expansion with `E1007`; the diagnostic names the resource
 and lists the allowed set.
+
+## Reachability
+
+The sandbox is a resource boundary, not a module whitelist. A macro MAY call an
+ordinary function or a pure library function when the call's transitive effects
+reach only the allowed resources. A pure library function — one that reads no
+filesystem, network, environment, process, clock, or random source, and writes
+no output — is allowed. Determinism is a separate requirement: an expansion
+still satisfies the determinism rule of [execution.md](execution.md). A
+function that reaches a forbidden resource is `E1007`, whether the macro calls
+it directly or through another function.
+
+When the target of a call cannot be determined statically — a function value, a
+closure passed to a library function, a trait method resolved at run time, or an
+`ast::call_*` name computed at run time — the implementation MUST conservatively
+assume that the call may reach any resource its possible targets reach. If it
+cannot prove that the reachable set contains no forbidden resource, it MUST
+reject the expansion with `E1007` or enforce the same contract with a runtime
+guard; it MUST NOT assume the call is allowed. The cache rule for a computed
+`ast::call_*` name is separate ([cache.md](cache.md)).
+
+The examples below are illustrative; this chapter does not define any
+standard-library module.
+
+```xulo
+// allowed: a pure parser
+let value = Json::parse(text)
+
+// forbidden: the call reaches the filesystem
+let value = File::read(path)
+```
 
 ## `ast::compile_date`
 
@@ -61,8 +94,9 @@ error[E1007]: macro `sql` cannot access the filesystem
 12 |   let text = File::read(path)
    |   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
    |
-   = note: compile-time macros may not access the filesystem, network,
-           environment, processes, concurrency, wall-clock time, or randomness
+   = note: compile-time macros may not write output or access the filesystem,
+           network, environment, processes, concurrency, wall-clock time, or
+           randomness
    = note: the invocation is at main.xulo:8:13
 ```
 
