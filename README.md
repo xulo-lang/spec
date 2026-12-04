@@ -1,6 +1,6 @@
 # Xulo Language Specification
 
-**Status:** Draft
+**Status:** Active
 **Version:** 0.2.0
 **Date:** 2026-11-19
 **Language:** English
@@ -66,7 +66,7 @@ language as specified.
 
 ## 2. Status and Versioning
 
-This document is a **draft**. Chapters are marked by their presence in the
+This document is not yet frozen. Chapters are marked by their presence in the
 document map below; a chapter that exists is intended to be complete and
 internally consistent, but the specification as a whole has not yet been
 frozen.
