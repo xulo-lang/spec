@@ -11,11 +11,21 @@ standard library:
    a manifest error. `alias` remains the repair: a dependency keyed `std` may
    still be used under a different path name.
 2. **A header binding.** At package-root scope, `mod std` (file-backed or
-   inline) is `E0114`. Any `use … as std` or `pub use … as std` alias, in any
-   module, is `E0114` as well: a `use` alias shadows `std` for the whole file
-   that writes it, not only for the package root. The check is on the binding's
-   final name, so `use std::math as std` is rejected the same way as
+   inline) is `E0114`. Any `use` or `pub use` binding whose local name is
+   `std`, in any module, is `E0114` as well. A `use` binding shadows `std` for
+   the whole file that writes it, whether the name comes from `as`, from the
+   last path segment, from a group, or from a glob; the check is therefore on
+   the binding's local name, not on the alias syntax alone. `use std::math as
+   std` and `use routing::std` are rejected the same way as
    `use routing as std`.
+
+   A `mod std` declared inside a submodule is **not** banned. Bare paths are
+   package-root-absolute (`modules/import-export.md`, “Paths”), so
+   `parent::std` names a child of `parent` and cannot intercept a root-level
+   `std::`. Only a `mod std` in the package's root module creates a root module
+   named `std`. Banning submodule declarations would reject a spelling that
+   cannot redirect `std::`, so the `mod` half stays root-only while the `use`
+   half applies to every module.
 
 A `std` identifier inside a function body is untouched. It is neither a
 keyword nor a reserved word, and the existing shadowing rule for locals still
@@ -28,7 +38,7 @@ one of two colliding names. The message is:
 
 ```text
 error[E0114] semantic: the name `std` is reserved for the standard library
-  = note: name the module or alias something else
+  = note: name the module or binding something else
 ```
 
 The manifest side has no language code. It is reported by the package manager
@@ -40,7 +50,7 @@ dependency and the reserved path name.
 | Rule | Chapter |
 |------|---------|
 | A dependency MUST NOT take the path name `std` | `modules/import-export.md`, “Package names and the manifest” |
-| `mod std` and `use … as std` are `E0114` | `modules/import-export.md`, “Name collisions” and the well-formedness table |
+| `mod std` and a `std` `use` binding are `E0114` | `modules/import-export.md`, “Name collisions” and the well-formedness table |
 | `std` is reserved at the header, not as an identifier | `names.md`, “Reserved Names” |
 | `E0114` is registered | `type-system/errors.md`, “Name and declaration errors” |
 
@@ -97,10 +107,13 @@ name, and would broaden the change into manifest format policy. Out of scope.
 ## Consequences
 
 - `std::` always denotes the standard library when the standard library is
-  available; no dependency, `mod`, or alias can intercept it.
-- A program that currently declares `mod std` or aliases `std` gets `E0114`
-  with a direct repair. A program whose manifest names a dependency `std` gets
-  the manifest error and can add `alias`.
+  available; no dependency path name, root-level `mod std`, or `use` binding
+  named `std` can intercept it. A `fn std()` or `let std` still shadows the
+  head inside its scope and makes `std::` an error, but it cannot redirect the
+  path to another module.
+- A program that currently declares a root-level `mod std` or binds `std` with
+  `use` gets `E0114` with a direct repair. A program whose manifest names a
+  dependency `std` gets the manifest error and can add `alias`.
 - No grammar changes, no keyword changes, and no change to local shadowing.
 - The package manager and the checker implement the two halves independently:
   the manifest error is raised while reading the manifest, `E0114` while

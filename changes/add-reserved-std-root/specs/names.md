@@ -26,7 +26,7 @@ Two groups of names are built in rather than declared:
 
 The path name `std` is reserved at the header and in the manifest rather than
 as an identifier: no manifest MAY map a dependency to the path name `std`, and
-a root-level `mod std` or a `use … as std` alias is `E0114`
+a root-level `mod std` or a `use` binding whose local name is `std` is `E0114`
 ([import-export.md](modules/import-export.md)). `std` remains an ordinary
 identifier inside a function body, where the ordinary shadowing rule below
 applies.

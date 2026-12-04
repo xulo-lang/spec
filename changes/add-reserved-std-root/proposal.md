@@ -15,8 +15,12 @@ can introduce it:
   before any module is checked; renaming the dependency with `alias` gives it
   a different path name.
 - **Header names.** A root-level `mod std` — file-backed or inline, private or
-  `pub` — is `E0114`, and so is a `use … as std` or `pub use … as std` alias in
-  any module. The new code `E0114` covers a reserved name at the header level.
+  `pub` — is `E0114`, and so is any `use` or `pub use` binding whose local name
+  is `std`, in any module. The new code `E0114` covers a reserved name at the
+  header level. A `mod std` inside a submodule is not banned: bare paths are
+  package-root-absolute, so `parent::std` cannot intercept `std::`. A `use`
+  binding is different — it binds the plain name `std` in the file that writes
+  it — so the ban covers every module.
 
 No other spelling changes. `std` remains an ordinary identifier inside a
 function body, and it is not added to the keyword or reserved-word sets. The
@@ -31,9 +35,11 @@ dependency or a local module when `std` has to keep its meaning.
 ## Motivation
 
 Today `std` is not special in the language. It reaches the checker as an
-ordinary path head, and the standard-library specification says that a program
-declaring a package or root module named `std` shadows the built-in root
-entirely. That makes the meaning of `std::…` depend on the dependency set:
+ordinary path head, and the standard-library specification
+(`xulo-lang/std-spec`, `modules/README.md` §2.4; outside this repository)
+currently says that a program declaring a package or root module named `std`
+shadows the built-in root entirely. That makes the meaning of `std::…` depend
+on the dependency set:
 
 ```toml
 [dependencies]
@@ -44,7 +50,7 @@ std = "0.3"          # a package, unrelated to the standard library
 use std::io;         // which `std`? the dependency, not the standard library
 ```
 
-The same happens without a manifest, through a root module or an alias:
+The same happens without a manifest, through a root module or a `use` binding:
 
 ```xulo
 mod std;             // a local module now answers `std::`
@@ -66,7 +72,9 @@ does not change the identifier grammar.
 In scope:
 
 - the manifest rule for the path name `std`;
-- the header forms `mod std`, `use … as std`, and `pub use … as std`;
+- a root-level `mod std` and every `use`/`pub use` binding whose local name is
+  `std`, including `use … as std`, `use path::std`, `use path::{std}`, and a
+  glob that contributes `std`;
 - the new diagnostic `E0114` and its entries in the names chapter and the
   error tables.
 
@@ -82,6 +90,8 @@ Out of scope:
   this change already covers;
 - any other name (`math`, `json`, `net`, …) keeps the shadowing rule it has
   today; only `std` is reserved;
+- a `mod std` declared inside a submodule, which names `parent::std` rather
+  than a root module and cannot intercept the package-root spelling;
 - the behaviour of `std::` when the standard library is absent — that is the
   standard-library specification's subject.
 

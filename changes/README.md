@@ -101,7 +101,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-reserved-std-root/](add-reserved-std-root/proposal.md) | proposed | `std` is reserved in the two places that can shadow the standard library: a manifest MUST NOT map a dependency to the path name `std`, and a root-level `mod std` or `use … as std` alias is the new `E0114`; `std` stays an ordinary identifier in a function body. |
+| [add-reserved-std-root/](add-reserved-std-root/proposal.md) | proposed | `std` is reserved in the two places that can shadow the standard library: a manifest MUST NOT map a dependency to the path name `std`, a root-level `mod std` or a `use`/`pub use` binding whose local name is `std` is the new `E0114`; `std` stays an ordinary identifier in a function body. |
 
 ## Archived
 

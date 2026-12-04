@@ -11,12 +11,14 @@ not at all.
       ([specs/names.md](specs/names.md)).
 - [ ] `type-system/errors.md` — register `E0114` in “Name and declaration
       errors” and its note ([specs/type-system/errors.md](specs/type-system/errors.md)).
-- [ ] Confirm `E0114` is unused elsewhere; the names family is
-      `E0101`–`E0199` and the last registered code is `E0113`.
+- [x] Confirm `E0114` is unused elsewhere; the names family is
+      `E0101`–`E0199` and the last registered code is `E0113`. Checked during
+      review: `E0114` is free.
 - [ ] Move this directory to `changes/archive/`, set the proposal status to
       `accepted`, and move the index row to “Archived”.
 - [ ] Out-of-repository follow-ups, tracked separately: the package manager
-      reports the manifest path-name error; the checker emits `E0114` for
-      `mod std` and `use … as std`; the standard-library specification drops
-      its “a program that declares a package named `std` shadows the built-in
-      root” sentence in its own change.
+      reports the manifest path-name error; the checker emits `E0114` for a
+      root-level `mod std` and for a `use`/`pub use` binding named `std`; the
+      standard-library specification drops its “a program that declares a
+      package named `std` shadows the built-in root” sentence in its own
+      change.

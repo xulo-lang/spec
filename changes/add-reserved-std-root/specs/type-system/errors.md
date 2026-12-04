@@ -20,8 +20,8 @@
 | `E0111` | a well-shaped argument that names a reserved, unregistered derive target | `#[derive(Display)]` | `` `Display` is not a registered derive target `` | [traits.md](../types/traits.md) |
 | `E0112` | `#[derive]` on a type that declares generic parameters | `#[derive(Debug)] struct Box<const N: int> { v: int }` | `` cannot derive `Debug` for a generic type `` | [traits.md](../types/traits.md) |
 | `E0113` | a struct whose field types reach the declaring struct through fields, tuple elements, array element positions, and alias expansion with no intervening indirection | `struct Node { node: Node }` | ``type `Node` has a cyclic field definition`` | [composite-types.md](../types/composite-types.md) |
-| `E0114` | a root-level `mod` named `std`, or a `use`/`pub use` alias named `std` in any module | `mod std;`, `use math as std` | ``the name `std` is reserved for the standard library`` | [import-export.md](../modules/import-export.md) |
+| `E0114` | a root-level `mod` named `std`, or a `use`/`pub use` binding whose local name is `std`, in any module | `mod std;`, `use math as std`, `use routing::std` | ``the name `std` is reserved for the standard library`` | [import-export.md](../modules/import-export.md) |
 
 `E0111` carries the note `` = note: registered targets: `Debug` ``.
 
-`E0114` carries the note `` = note: name the module or alias something else ``.
+`E0114` carries the note `` = note: name the module or binding something else ``.
