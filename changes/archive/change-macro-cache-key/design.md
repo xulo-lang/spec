@@ -2,8 +2,9 @@
 
 ## The decision
 
-The macro expansion cache key covers every module the implementation can reach,
-and the invalidation rule says so in the same words.
+The macro expansion cache key covers the function bodies and macro definitions
+the implementation can reach, and the invalidation rule says so in the same
+words.
 
 Reachability is the transitive static call graph of the checked implementation —
 the relation `type-system/checking-rules.md` uses when it checks every function
@@ -15,14 +16,14 @@ The two chapters agree as written: `checking-rules.md`'s "can reach" is the
 transitive relation, so this change does not modify that chapter. If an
 explicit "transitively" is wanted there later, it is a separate change.
 
-Two edits to `builtins/cache.md`:
+Three edits to `builtins/cache.md`:
 
 1. **Key.** The **Macro implementation** component is reworded to hash "the
    bodies of every function the implementation can reach, transitively, in the
    macro's own module and in any other module it can reach". The key tuple
    keeps its existing shape: no separate module-version component is added,
    because hashing the reached function bodies already covers a change to a
-   reached module's behaviour.
+   reached function's behaviour.
 2. **Cacheability.** An `ast::call_*` name is a runtime `string`. An expansion
    is cached only when every `ast::call_*` call in the implementation's
    reachable code, including code reached through another macro, names its
@@ -90,17 +91,22 @@ for that expansion is narrower and does not restrict the language. Rejected.
 
 ## Consequences
 
-- A cache entry now depends on the full set of definitions the implementation
-  can reach, so a change to a reachable module invalidates it too. That is the
-  transparency guarantee, applied consistently.
+- A cache entry now depends on the function bodies and macro definitions the
+  implementation can reach, so a change to a reachable function or macro
+  invalidates it too. That is the transparency guarantee, applied
+  consistently.
 - A macro that reaches no other module is unaffected in substance: the set of
   hashed bodies is the same as before.
 - The rule does not change the sandbox. What an expansion may reach is still
   `builtins/sandbox.md`'s decision, and a forbidden reach is still `E1007`.
 - The standard library is outside this specification ([README §1.1](../../README.md)).
-  Because the rule is phrased over modules generally, it covers any module the
-  implementation reaches without naming the standard library or pinning its
-  version model.
+  Because the rule is phrased over modules generally, it covers functions and
+  macros in any module the implementation reaches without naming the standard
+  library or pinning its version model.
+- **Type and const definitions are not newly hashed.** The change extends the
+  existing function-body hash across modules; it does not add the definitions
+  of types or consts that reachable code references. Hashing those too is a
+  separate change.
 - **Computed call names lose reuse.** An expansion that reaches an
   `ast::call_*` call with a non-literal name is never cached, so it runs on
   every compilation. That is the cost of keeping the reachable set static

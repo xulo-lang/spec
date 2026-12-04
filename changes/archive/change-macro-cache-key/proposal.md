@@ -1,6 +1,6 @@
 # Change Macro Expansion Cache Key
 
-**Status:** draft · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `builtins/cache.md`, `changes/README.md`
 
 ## Summary
@@ -10,7 +10,8 @@ The macro expansion cache key currently accounts for "the bodies of functions
 function in another module can therefore produce output that depends on code
 the key does not cover, so a change to that code can serve a stale entry.
 
-This change makes the key cover every module the implementation can reach:
+This change makes the key cover the function bodies and macro definitions the
+implementation can reach:
 
 - the **Macro implementation** component hashes the bodies of every function
   the implementation can reach, transitively, in the macro's own module and in
@@ -18,7 +19,7 @@ This change makes the key cover every module the implementation can reach:
 
 The key tuple keeps its existing shape. No separate module-version component
 is added: hashing the reached function bodies already covers a change to a
-reached module's behaviour.
+reached function's behaviour.
 
 "Can reach" is the transitive static call graph of the checked implementation,
 computed before the macro runs. Over-approximating the set only invalidates an
@@ -72,6 +73,10 @@ and the invalidation rules of `builtins/cache.md`.
 Out of scope:
 
 - what a macro may reach — the sandbox (`builtins/sandbox.md`) decides that;
+- the definitions of types and consts that reachable code references — this
+  change extends the existing function-body hash across modules and does not
+  redefine what a checked definition includes; hashing those definitions too
+  would be a separate change;
 - the standard library and its versioning — outside this specification
   ([README §1.1](../../README.md));
 - execution strategy, quota accounting, and the cache's storage format.

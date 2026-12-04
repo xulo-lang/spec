@@ -34,10 +34,16 @@ The key is a tuple:
   `ast::call_*`. An entry is served only when the same queries return equal
   values. A macro that reads no context has an empty observation set.
 - **Macro implementation** — a hash of the macro's checked definition,
-  including the bodies of functions it calls inside the module and the
-  definition of every macro it reaches through `ast::call_*`. A change to the
-  macro's code, or to a macro it calls, invalidates the entry even when the
-  input is unchanged. The execution strategy is not part of the key.
+  including the bodies of every function the implementation can reach,
+  transitively, in the macro's own module and in any other module, and the
+  definition of every macro it can reach through `ast::call_*`. Reachability
+  is the transitive static call graph of the checked implementation — the same
+  relation `type-system/checking-rules.md` uses when it checks every function
+  body the implementation can reach before the macro runs — computed before
+  the macro runs; over-approximating it only invalidates an entry earlier. A
+  change to the macro's code, to any function it can reach, or to a macro it
+  can reach invalidates the entry even when the input is unchanged. The
+  execution strategy is not part of the key.
 - **Compiler version** — a compiler upgrade may change the AST, the execution
   semantics, or the span mapping.
 - **Compile date** — the day returned by `ast::compile_date()`. It is always
@@ -50,12 +56,24 @@ MUST NOT use a cached result that would have exceeded that quota. The
 implementation therefore records the step and memory usage with the entry and
 checks it against the current budget before serving.
 
+## Cacheability
+
+An expansion is cached only when every `ast::call_*` call in the
+implementation's reachable code — including code reached through another
+macro — names its target with a string literal. A literal name is statically
+known and its target is included in the reachable sets above; a non-literal
+name can select a macro the static set cannot see, so the compiler runs the
+expansion without serving or storing an entry. A computed name remains legal;
+it only forfeits reuse.
+
 ## Invalidation
 
 An entry is invalid when any key component changes. In addition:
 
-- a change to a module the macro imports invalidates macros whose
-  implementation embeds that module;
+- a change to any module the implementation can reach — the macro's own
+  module, a reachable dependency module, or any other reachable module —
+  invalidates the entry, whether the reached definition is embedded or called
+  through a function;
 - a change to the macro's definition attribute or its arguments — the
   attribute name (`#[macro]`, `#[macro_attr]`, `#[macro_derive]`), the macro
   name (the function identifier for `#[macro]`/`#[macro_attr]`, or `Target`

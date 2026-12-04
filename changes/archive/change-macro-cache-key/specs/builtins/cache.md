@@ -15,15 +15,16 @@ Replace the **Macro implementation** bullet with:
   is the transitive static call graph of the checked implementation — the same
   relation `type-system/checking-rules.md` uses when it checks every function
   body the implementation can reach before the macro runs — computed before
-  the macro runs; over-approximating it only invalidates an entry earlier. A change to the macro's code, to any function it can reach, or to a
-  macro it can reach invalidates the entry even when the input is unchanged.
-  The execution strategy is not part of the key.
+  the macro runs; over-approximating it only invalidates an entry earlier. A
+  change to the macro's code, to any function it can reach, or to a macro it
+  can reach invalidates the entry even when the input is unchanged. The
+  execution strategy is not part of the key.
 
 The key tuple is unchanged.
 
 ## Cacheability
 
-Add a section after "Key":
+Add this section after "Key":
 
 An expansion is cached only when every `ast::call_*` call in the
 implementation's reachable code — including code reached through another

@@ -1,8 +1,8 @@
 # Tasks
 
-- [ ] Fold the "Key", "Cacheability", and "Invalidation" deltas into
+- [x] Fold the "Key", "Cacheability", and "Invalidation" deltas into
       `builtins/cache.md`.
-- [ ] When the change lands, move this directory to `changes/archive/` with
+- [x] When the change lands, move this directory to `changes/archive/` with
       status `accepted` and update the change index in `changes/README.md`.
 - [x] Confirmed `type-system/checking-rules.md`'s "every function body the
       implementation can reach" is the transitive static call graph, the same
