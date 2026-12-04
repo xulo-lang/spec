@@ -100,7 +100,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [change-macro-cache-key/](change-macro-cache-key/proposal.md) | draft | The macro expansion cache key covers every module the implementation can reach — the bodies of reachable functions in any module plus the definition of every reachable standard-library module — the invalidation rule is reworded to match, and computed `ast::call_*` names are not cached; a pure-library upgrade invalidates an entry whose implementation can reach it. |
+| [change-macro-cache-key/](change-macro-cache-key/proposal.md) | draft | The macro expansion cache key covers every module the implementation can reach — the bodies of reachable functions in any module, transitively — the invalidation rule is reworded to match, and expansions with a computed `ast::call_*` name are not cached. |
 
 ## Archived
 

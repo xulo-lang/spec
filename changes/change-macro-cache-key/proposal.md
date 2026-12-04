@@ -7,24 +7,22 @@
 
 The macro expansion cache key currently accounts for "the bodies of functions
 [the macro] calls inside the module". A macro whose implementation can call a
-function in another module — most importantly a standard-library module, once
-macros may use deterministic pure `std` — can therefore produce output that
-depends on code the key does not cover, so a change to that code can serve a
-stale entry.
+function in another module can therefore produce output that depends on code
+the key does not cover, so a change to that code can serve a stale entry.
 
 This change makes the key cover every module the implementation can reach:
 
 - the **Macro implementation** component hashes the bodies of every function
-  the implementation can reach, transitively, in any module, not only the
-  macro's own module; and
-- a new **Standard-library implementations reached** component hashes the
-  definition of every standard-library module the implementation can reach.
+  the implementation can reach, transitively, in the macro's own module and in
+  any other module it can reach.
 
-"Can reach" is the static call-graph relation the checking rules already use
-when they check every function body the implementation can reach before the
-macro runs. The key therefore does not depend on what a particular expansion
-happens to call at run time, and over-approximating the set only invalidates an
-entry earlier.
+The key tuple keeps its existing shape. No separate module-version component
+is added: hashing the reached function bodies already covers a change to a
+reached module's behaviour.
+
+"Can reach" is the transitive static call graph of the checked implementation,
+computed before the macro runs. Over-approximating the set only invalidates an
+entry earlier; it never serves a stale one.
 
 One construct needs an explicit boundary. An `ast::call_*` target is named by
 a runtime `string`. An expansion whose reachable code contains a non-literal
@@ -35,6 +33,10 @@ computed at run time cannot escape the static reachable set.
 The invalidation rule is reworded to match. This is a cache-correctness fix;
 it does not grant macros access to any module, and the sandbox still decides
 what an expansion may reach.
+
+The standard library is outside this specification ([README §1.1](../../README.md)).
+This change therefore states the rule over modules generally and introduces no
+standard-library-specific component or term.
 
 ## Motivation
 
@@ -49,21 +51,18 @@ Two rules in the current chapter leave a gap:
   phrase.
 - **Invalidation** — "a change to a module the macro imports invalidates macros
   whose implementation **embeds** that module". A call to an imported
-  function is not obviously an "embedding", and a standard-library module may
-  not be "imported" through the source at all.
+  function is not obviously an "embedding".
 
-If a macro's implementation can reach `std::json` or `std::fmt` (deterministic,
-hostless) and the expansion's output depends on it, an upgrade to that module
-can change the output while every current key component stays the same. The
-stale entry then violates transparency.
+If a macro's implementation can reach a function in another module and the
+expansion's output depends on it, a change to that function can change the
+output while every current key component stays the same. The stale entry then
+violates transparency.
 
-### Why this is worth fixing before macros reach `std`
+### Why this is worth fixing now
 
-The standard-library layering draft (outside this repository) proposes that
-macros may use deterministic pure `std` while remaining barred from host
-`std`. The cache rule such a design needs is exactly the gap above: a key that
-covers reached standard-library modules. Fixing the rule now means the
-layering design does not have to reopen `builtins/cache.md` later.
+The gap is independent of any particular library layout: it exists whenever a
+macro reaches across a module boundary. Fixing it once, generically, means a
+later library or package design does not have to reopen `builtins/cache.md`.
 
 ## Scope
 
@@ -73,16 +72,18 @@ and the invalidation rules of `builtins/cache.md`.
 Out of scope:
 
 - what a macro may reach — the sandbox (`builtins/sandbox.md`) decides that;
-- how `std` is layered, versioned, or distributed;
+- the standard library and its versioning — outside this specification
+  ([README §1.1](../../README.md));
 - execution strategy, quota accounting, and the cache's storage format.
 
 ## Relationship to other work
 
-The standard-library layering draft proposes the macro/`std` policy that makes
-this rule load-bearing. This change is correct on its own — it closes a
-transparency gap for any reached module, standard library or not — and does not
-depend on that draft being accepted. Until macros may reach deterministic pure
-`std`, the new component is vacuously empty.
+A standard-library layering draft (outside this repository) motivates the
+macro policy that makes cross-module reachability load-bearing. This change is
+generic over modules and does not depend on that draft being accepted: it
+closes a transparency gap for any reached module. Standard-library versioning
+is out of scope here; if it is ever specified, hashing the reached definitions
+is the language-level mechanism that keeps the cache sound.
 
 ## Deltas
 
