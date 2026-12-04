@@ -1,6 +1,6 @@
 # Add Reserved `std` Root
 
-**Status:** proposed · **Date:** 2026-12-04 · **Affects:**
+**Status:** accepted · **Date:** 2026-12-04 · **Affects:**
 `modules/import-export.md`, `names.md`, `type-system/errors.md`,
 `changes/README.md`
 

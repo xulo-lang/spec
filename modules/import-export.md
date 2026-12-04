@@ -150,6 +150,13 @@ that later reaches it writes. The manifest format itself —
 TOML shape, versions, sources — is tooling ([README §1.1](../README.md));
 the compiler consumes the mapping.
 
+The path name `std` is reserved for the standard library and MUST NOT be
+given to a dependency. A manifest that maps a dependency to the path name
+`std` is a manifest error; renaming the dependency with `alias` gives it a
+different path name and resolves the error. The standard library's contents
+are outside this specification ([README §1.1](../README.md)); reserving the
+name states only which spellings a manifest cannot use.
+
 ## Use forms
 
 All header forms — `mod`, `use`, and `pub use` — appear in the file's
@@ -364,6 +371,14 @@ Every collision is decided where the names meet in the header:
   give the dependency an `alias` in the manifest. There is no precedence
   rule between "package" and "local": the declaration-site error removes the
   ambiguity from the language rather than resolving it at each use.
+- A root-level `mod std` — file-backed or inline, private or `pub` — is
+  `E0114`, and so is a `use` or `pub use` binding whose local name is `std`, in
+  any module: `use math as std`, `use routing::std`, `use routing::{std}`, or a
+  glob that contributes `std`. A `use` binding shadows `std` for the whole file
+  that writes it; a `mod std` inside a submodule is `parent::std` and cannot
+  intercept the package-root spelling, so the `mod` half is root-only. `std` is
+  reserved for the standard library at the header level; this is a reserved
+  name, not a collision, so no second binding is needed to trigger it.
 - A `use` MAY be shadowed by a declaration in an **inner** scope — a
   function body may declare `let form = …` and hide the binding for the rest
   of that block. Shadowing requires a nested scope exactly as in
@@ -439,6 +454,7 @@ fn norm(x: float, y: float): float {
 | Path head unresolvable — unknown package, missing `mod` file, `super` above the root | `E0607` | `mod shapes;` with no `shapes.xulo` |
 | Header form written in the body | `E0605` | a `use` after a top-level `fn` |
 | A `mod` file claimed twice, or by the file that declares it | `E0610` | root `form.xulo` declaring `mod form;` |
+| A root-level `mod std`, or a `use`/`pub use` binding whose local name is `std` | `E0114` | `mod std;`, `use math as std`, `use routing::std` |
 | Two bindings for one local name — `use` × `use`, `use` × declaration, `mod` × `mod`, glob overlap, manifest head × local name | `E0104` | `use math::add;` then `use util::add` |
 | `pub use { x }` where `x` is not bound in this module | `E0101` | `pub use { x }` with no declaration or use of `x` |
 | A path that spells a manifest key an `alias` replaced | `E0607` | `clap::args()` with `alias = "clap_lib"` |

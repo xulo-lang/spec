@@ -102,6 +102,13 @@ Two groups of names are built in rather than declared:
   any prelude name. Intrinsics are described in the
   [builtins chapter](builtins/README.md).
 
+The path name `std` is reserved at the header and in the manifest rather than
+as an identifier: no manifest MAY map a dependency to the path name `std`, and
+a root-level `mod std` or a `use` binding whose local name is `std` is `E0114`
+([import-export.md](modules/import-export.md)). `std` remains an ordinary
+identifier inside a function body, where the ordinary shadowing rule below
+applies.
+
 Shadowing a built-in type name means precisely this: a declaration
 introduces an ordinary binding whose spelling is one of the non-primitive
 built-in type names, in a scope where that type was visible, and from that
