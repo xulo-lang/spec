@@ -5,17 +5,28 @@
 The sandbox constrains resources, not modules. A macro may call any function
 whose transitive effects reach only the allowed resources. Output is a
 forbidden resource. A call that reaches a forbidden resource indirectly is
-`E1007`.
+`E1007`. A call whose target is not statically known is treated conservatively:
+the implementation may reject it with `E1007` or enforce the same contract with
+a runtime guard; it may not assume the call is allowed.
 
-The change edits four passages:
+Determinism is a separate requirement. The sandbox says which resources an
+expansion may reach; `builtins/execution.md` says that a fixed implementation,
+input, context, quota, and compile date produce the same output. A pure
+function that reads no forbidden resource is allowed even if it is not the
+source of determinism; the expansion as a whole must still satisfy that rule.
+
+The change edits these passages:
 
 1. **Opening.** Replace "and nothing else" with a sentence that names the
    resource boundary and the allowed calls.
 2. **Table.** Add an `Output` row; keep every existing row.
-3. **Reachability.** Add a section that defines the transitive rule and gives
-   an allowed and a forbidden example.
+3. **Reachability.** Add a section that defines the transitive rule, the
+   conservative treatment of unknown targets, and illustrative examples.
 4. **`E1007` note.** Add output to the resource list in the examples in
    `builtins/sandbox.md` and `builtins/errors.md`.
+5. **`execution.md`.** Add output to the forbidden-resource list.
+6. **`type-system/errors.md`.** Add writing output to the `E1007` row's
+   examples.
 
 ## Alternatives considered
 
@@ -39,6 +50,19 @@ functions an implementation can reach. Rejected.
 depends on when a macro runs, and is not part of the expansion result. The
 sandbox exists to keep compilation free of such side effects. Rejected.
 
+### Treat unknown call targets as allowed
+
+**Cost.** A function value, a closure passed to a library function, or a trait
+method resolved at run time could reach the filesystem without the macro's
+direct call site naming it. That is the escape the sandbox exists to prevent.
+Rejected; unknown targets are conservative.
+
+### Require every call target to be statically known
+
+**Cost.** It would forbid closures, function values, and trait dispatch in
+macro code, which the language otherwise allows. The conservative rule keeps
+the sandbox sound without restricting the language. Rejected.
+
 ### Require a particular enforcement mechanism
 
 **Cost.** Static call-graph analysis and a runtime guard both satisfy the
@@ -48,7 +72,7 @@ mechanism. Rejected.
 
 ### Treat "reaches" as a direct call only
 
-**Cost.** A helper that calls `std::fs::read` would be allowed because the
+**Cost.** A helper that calls `File::read` would be allowed because the
 macro's direct call site does not name the filesystem. That is exactly the
 escape the sandbox exists to prevent. Rejected.
 
@@ -56,12 +80,17 @@ escape the sandbox exists to prevent. Rejected.
 
 - `std::json`, `std::regex`, `std::fmt`, `std::path`, `std::hint`, and the
   deterministic members of `std::math` are allowed when they reach no forbidden
-  resource.
+  resource. These module names are illustrative; the chapter names no module
+  as normative.
 - `std::fs`, `std::net`, `std::io`, `std::os`, `std::process`, `std::time`,
-  and `std::http` remain forbidden where they reach a forbidden resource.
+  and `std::http` remain forbidden where they reach a forbidden resource. These
+  names are illustrative too.
 - `print` and `println` are forbidden in a macro.
 - A forbidden resource reached through a helper function is still `E1007`.
-- No new diagnostic code; the `E1007` note's resource list gains output.
+- A call whose target is not statically known is treated conservatively; the
+  implementation may reject it or guard it at run time.
+- No new diagnostic code; the `E1007` note's resource list gains output, and
+  the adjacent lists in `execution.md` and `type-system/errors.md` gain it too.
 - The change does not alter the cache key or the determinism rule.
 - The change names no standard-library module as normative; it states the
-  resource model and uses `std` only in non-normative examples.
+  resource model and uses module names only in illustrative examples.
