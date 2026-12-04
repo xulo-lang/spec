@@ -99,9 +99,10 @@ any header spelling to reject. Rejected.
 ### Exempt globs: report only explicit `std` bindings
 
 **Cost.** `use dep::*` binds plain names, including `std`, and bindings in scope
-take precedence over the built-in tree. Exempting globs would leave the one
-indirect route by which a dependency could shadow `std` for every file that
-globs it, without a single explicit `std` spelling to reject. Globs already
+take precedence over the built-in tree. Exempting globs would leave the
+indirect route by which a name reaches a file without being spelled, so a
+dependency could shadow `std` for every file that globs it without a single
+explicit `std` spelling to reject. Globs already
 fail `E0104` when they contribute a name the file also declares, so making them
 answer for a reserved name is the same treatment. Rejected.
 
