@@ -1,7 +1,14 @@
 # Add Macro Cache Persistence
 
-**Status:** proposed · **Date:** 2026-12-06 · **Affects:**
+**Status:** rejected · **Date:** 2026-12-06 · **Affects:**
 `builtins/cache.md`, `changes/README.md`
+
+> **Rejected 2026-12-06.** The C0 hit-surface spike found only 37 successful macro
+> expansions in the existing workspace test corpus; the corpus is not
+> representative of real use, which triggers the pre-agreed termination
+> condition. The disk-layer project is terminated; the in-process cache remains.
+> This directory is kept as a record and can be re-proposed with a larger corpus
+> under a new change ID.
 
 ## Summary
 

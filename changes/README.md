@@ -101,7 +101,6 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-macro-cache-persistence/](add-macro-cache-persistence/proposal.md) | proposed | A compiler MAY persist macro-expansion cache entries across compilations; a persisted entry is untrusted data, MUST be fully validated (key, build identity, compile date, observations), the store MUST be protected by user file permissions, and cached content MUST NOT be executed; a checksum is not a signature. |
 
 ## Archived
 
@@ -110,6 +109,7 @@ with their final status.
 
 | Change | Status | Summary |
 |--------|--------|---------|
+| [archive/add-macro-cache-persistence/](archive/add-macro-cache-persistence/proposal.md) | rejected | Optional macro-cache persistence was proposed with an untrusted-store trust boundary; the C0 hit-surface spike found the existing test corpus too small (37 successful expansions), so the disk-layer project was terminated; the in-process cache remains. |
 | [archive/change-reserved-std-precedence/](archive/change-reserved-std-precedence/proposal.md) | accepted | The bare `use std;` stays `E0607` because it names the standard-library root, which has no members; `E0114` covers a `use`/`pub use` binding that gives the local name `std` to another module or member. |
 | [archive/add-reserved-std-root/](archive/add-reserved-std-root/proposal.md) | accepted | `std` is reserved in the two places that can shadow the standard library: a manifest MUST NOT map a dependency to the path name `std`, a root-level `mod std` or a `use`/`pub use` binding whose local name is `std` is the new `E0114`; `std` stays an ordinary identifier in a function body. |
 | [archive/change-sandbox-resource-boundary/](archive/change-sandbox-resource-boundary/proposal.md) | accepted | The macro sandbox is a transitive resource boundary, not a module whitelist: a call is allowed when its effects reach only the allowed resources; output is added to the forbidden resources and the adjacent resource lists; unknown call targets are treated conservatively; indirect reach is `E1007`. |
