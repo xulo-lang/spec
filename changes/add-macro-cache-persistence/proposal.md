@@ -45,6 +45,8 @@ The second reading is more useful and is compatible with the existing key. This
 change records the second reading and adds the safety rules that persistence
 needs. It also makes the trust boundary explicit: a file in a cache directory
 is not compiler output that may be trusted; it is input that must be checked.
+Validation is not authentication: a store writable by other users must not be
+used, and a checksum detects corruption, not forgery.
 
 Persistence is especially valuable for macro-heavy packages, where a cold
 expansion pass can dominate a no-op rebuild. The change is deliberately

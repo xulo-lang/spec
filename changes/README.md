@@ -101,7 +101,7 @@ never a version number or an implementation detail.
 
 | Change | Status | Summary |
 |--------|--------|---------|
-| [add-macro-cache-persistence/](add-macro-cache-persistence/proposal.md) | proposed | A compiler MAY persist macro-expansion cache entries across compilations; a persisted entry is untrusted data, MUST be fully validated (key, build identity, compile date, observations), and MUST NOT be executed. |
+| [add-macro-cache-persistence/](add-macro-cache-persistence/proposal.md) | proposed | A compiler MAY persist macro-expansion cache entries across compilations; a persisted entry is untrusted data, MUST be fully validated (key, build identity, compile date, observations), the store MUST be protected by user file permissions, and cached content MUST NOT be executed; a checksum is not a signature. |
 
 ## Archived
 

@@ -55,8 +55,11 @@ as trusted compiler output:
 - validate before use;
 - decode as data only;
 - never execute, evaluate, or import cached content;
-- a malformed or hostile store may cause a miss, but must not change the
-  meaning of a program or the diagnostics of a successful expansion.
+- a malformed, stale, or truncated entry is a miss;
+- validation does not authenticate a well-formed entry written by someone who
+  can modify the store; the store must be protected by the user account's file
+  permissions, and a store writable by other users must not be used. A checksum
+  is a corruption check, not a signature.
 
 This mirrors the existing principle that the cache is not a semantic boundary.
 Persistence does not make it one.

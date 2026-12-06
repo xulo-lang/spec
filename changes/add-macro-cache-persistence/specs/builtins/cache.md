@@ -36,8 +36,14 @@ serve the entry. The **compile date** remains part of the key; an entry from
 another day is not served.
 
 The compiler MUST NOT execute cached content. Cached data is decoded as data
-only. A malformed or hostile store may cause a miss, but MUST NOT change the
-meaning of a program or the diagnostics a successful expansion produces.
+only. A malformed, stale, or mismatched entry is treated as a miss.
+
+Validation does not authenticate a well-formed entry written by someone who
+can modify the store. The cache directory is part of the compiler's trust
+boundary: it MUST be protected by the user account's file permissions, and a
+store writable by other users MUST NOT be used. The write permission on the
+cache directory is equivalent to control over the compiler's inputs. A
+checksum or content digest is a corruption check, not a signature.
 
 A failed expansion is not persisted. A store that cannot be read or validated
 is treated as empty; an entry that does not match the current package tree or
